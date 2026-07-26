@@ -20887,6 +20887,7 @@
         equip: equip2,
         trap: trap2,
         spell: spell2,
+        field: 0,
         monster: DECK_SIZE - equip2 - trap2 - spell2
       };
     }
@@ -20925,6 +20926,7 @@
       equip,
       trap,
       spell,
+      field: 0,
       monster: DECK_SIZE - equip - trap - spell
     };
   }
@@ -22460,12 +22462,14 @@
   function prodImageUrl(slug) {
     return `${PROD_IMAGE_BASE}/${encodeURIComponent(slug)}.webp`;
   }
-  function cardImageSrc(card) {
-    const host = typeof location !== "undefined" ? location.hostname : "";
-    if (host.endsWith("github.io") || host === "github.io") {
-      return cacheBust(prodImageUrl(card.slug));
+  function localImagePath(card) {
+    if (card.image.startsWith("./") || card.image.startsWith("/")) {
+      return card.image;
     }
-    return cacheBust(card.image);
+    return `./${card.image}`;
+  }
+  function cardImageSrc(card) {
+    return cacheBust(localImagePath(card));
   }
   var backendAvailable = false;
   var LS_SAVED_SEEDS = "fl_saved_seeds_v1";

@@ -21,6 +21,7 @@ export interface SlotTargets {
   equip: number;
   trap: number;
   spell: number;
+  field: number;
   monster: number;
 }
 
@@ -124,6 +125,7 @@ export function pickSlotTargets(
       equip,
       trap,
       spell,
+      field: 0,
       monster: DECK_SIZE - equip - trap - spell,
     };
   }
@@ -171,6 +173,7 @@ export function pickSlotTargets(
     equip,
     trap,
     spell,
+    field: 0,
     monster: DECK_SIZE - equip - trap - spell,
   };
 }

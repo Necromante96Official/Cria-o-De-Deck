@@ -148,13 +148,17 @@ function prodImageUrl(slug: string): string {
   return `${PROD_IMAGE_BASE}/${encodeURIComponent(slug)}.webp`;
 }
 
-/** No GitHub Pages as artes locais podem não existir — usa o CDN oficial. */
-function cardImageSrc(card: { slug: string; image: string }): string {
-  const host = typeof location !== "undefined" ? location.hostname : "";
-  if (host.endsWith("github.io") || host === "github.io") {
-    return cacheBust(prodImageUrl(card.slug));
+/** Caminho relativo à página (./) para funcionar em subpastas do GitHub Pages. */
+function localImagePath(card: { slug: string; image: string }): string {
+  if (card.image.startsWith("./") || card.image.startsWith("/")) {
+    return card.image;
   }
-  return cacheBust(card.image);
+  return `./${card.image}`;
+}
+
+/** Arte versionada em docs/assets primeiro; CDN oficial só como fallback no onerror. */
+function cardImageSrc(card: { slug: string; image: string }): string {
+  return cacheBust(localImagePath(card));
 }
 
 // Persistência: quando o dev-server (/api/*) está disponível usa-o; caso

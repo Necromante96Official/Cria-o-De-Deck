@@ -81,7 +81,6 @@ export const TIER_OVERRIDES: Record<string, PowerTier> = {
   meteor_b_dragon: 5,
   lord_of_the_red: 5,
   lord_of_souls: 5,
-  "red-eyes-absolut-darkness-dragon": 5,
   dark_magician: 5,
   dark_magician_of_chaos: 5,
   dark_magician_girl: 4,
