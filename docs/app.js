@@ -22458,6 +22458,9 @@
   function cacheBust(path) {
     return `${path}?v=${encodeURIComponent(state.versao || "0")}`;
   }
+  function hasFinePointer() {
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  }
   var PROD_IMAGE_BASE = "https://forbiddenlegacy.com.br/img/cartas_grande";
   function prodImageUrl(slug) {
     return `${PROD_IMAGE_BASE}/${encodeURIComponent(slug)}.webp`;
@@ -22894,7 +22897,7 @@
     const artBtn = document.createElement("button");
     artBtn.type = "button";
     artBtn.className = "deck-slot-art";
-    artBtn.title = `${c.nome_pt} \xD7${entry.copies}`;
+    artBtn.title = hasFinePointer() ? `${c.nome_pt} \xD7${entry.copies} \xB7 clique: c\xF3pias \xB7 bot\xE3o direito: ver carta` : `${c.nome_pt} \xD7${entry.copies}`;
     artBtn.setAttribute("aria-expanded", "false");
     artBtn.setAttribute("aria-label", `Ajustar quantidade de ${c.nome_pt || c.nome}`);
     if (index < 25) artBtn.style.animationDelay = `${index * 18}ms`;
@@ -22909,6 +22912,9 @@
       ev.preventDefault();
       ev.stopPropagation();
       removeCardFromDeck(c.slug);
+    });
+    removeBtn.addEventListener("contextmenu", (ev) => {
+      ev.stopPropagation();
     });
     removeBtn.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" || ev.key === " ") {
@@ -22932,17 +22938,17 @@
       ev.stopPropagation();
       toggleQtyPopover(c.slug);
     });
-    const nameBtn = document.createElement("button");
-    nameBtn.type = "button";
-    nameBtn.className = "slot-name-btn";
-    nameBtn.textContent = c.nome_pt || c.nome;
-    nameBtn.title = "Ver detalhes da carta";
-    nameBtn.addEventListener("click", (ev) => {
+    artBtn.addEventListener("contextmenu", (ev) => {
+      if (!hasFinePointer()) return;
       ev.preventDefault();
       ev.stopPropagation();
+      closeQtyPopover();
       openModal(c.slug);
     });
-    slot.append(artBtn, nameBtn);
+    const nameEl = document.createElement("div");
+    nameEl.className = "slot-name-btn";
+    nameEl.textContent = c.nome_pt || c.nome;
+    slot.append(artBtn, nameEl);
     wrap.appendChild(slot);
     if (state.qtyPopoverSlug === c.slug) {
       attachQtyPopover(wrap, c.slug);

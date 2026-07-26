@@ -140,6 +140,11 @@ function cacheBust(path: string): string {
   return `${path}?v=${encodeURIComponent(state.versao || "0")}`;
 }
 
+/** Mouse/trackpad com hover fino (desktop); evita menu de contexto em touch. */
+function hasFinePointer(): boolean {
+  return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+
 // URL das artes no site oficial: usada como fallback quando a arte local
 // não existe (ex.: publicação em GitHub Pages sem as .webp no repositório).
 const PROD_IMAGE_BASE = "https://forbiddenlegacy.com.br/img/cartas_grande";
@@ -710,7 +715,9 @@ function buildDeckSlotWrap(entry: DeckEntry, index: number): HTMLElement {
   const artBtn = document.createElement("button");
   artBtn.type = "button";
   artBtn.className = "deck-slot-art";
-  artBtn.title = `${c.nome_pt} ×${entry.copies}`;
+  artBtn.title = hasFinePointer()
+    ? `${c.nome_pt} ×${entry.copies} · clique: cópias · botão direito: ver carta`
+    : `${c.nome_pt} ×${entry.copies}`;
   artBtn.setAttribute("aria-expanded", "false");
   artBtn.setAttribute("aria-label", `Ajustar quantidade de ${c.nome_pt || c.nome}`);
   if (index < 25) artBtn.style.animationDelay = `${index * 18}ms`;
@@ -726,6 +733,9 @@ function buildDeckSlotWrap(entry: DeckEntry, index: number): HTMLElement {
     ev.preventDefault();
     ev.stopPropagation();
     removeCardFromDeck(c.slug);
+  });
+  removeBtn.addEventListener("contextmenu", (ev) => {
+    ev.stopPropagation();
   });
   removeBtn.addEventListener("keydown", (ev) => {
     if (ev.key === "Enter" || ev.key === " ") {
@@ -752,19 +762,19 @@ function buildDeckSlotWrap(entry: DeckEntry, index: number): HTMLElement {
     ev.stopPropagation();
     toggleQtyPopover(c.slug);
   });
-
-  const nameBtn = document.createElement("button");
-  nameBtn.type = "button";
-  nameBtn.className = "slot-name-btn";
-  nameBtn.textContent = c.nome_pt || c.nome;
-  nameBtn.title = "Ver detalhes da carta";
-  nameBtn.addEventListener("click", (ev) => {
+  artBtn.addEventListener("contextmenu", (ev) => {
+    if (!hasFinePointer()) return;
     ev.preventDefault();
     ev.stopPropagation();
+    closeQtyPopover();
     openModal(c.slug);
   });
 
-  slot.append(artBtn, nameBtn);
+  const nameEl = document.createElement("div");
+  nameEl.className = "slot-name-btn";
+  nameEl.textContent = c.nome_pt || c.nome;
+
+  slot.append(artBtn, nameEl);
   wrap.appendChild(slot);
 
   if (state.qtyPopoverSlug === c.slug) {
