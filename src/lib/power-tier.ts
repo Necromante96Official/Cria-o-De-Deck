@@ -1,4 +1,5 @@
 import type { Card, PowerTier } from "../types/card.ts";
+import { deckBodyWeight } from "./card-power.ts";
 import {
   TIER_OVERRIDES,
   hasAbsurdEffect,
@@ -27,15 +28,9 @@ export function rarityWeight(raridade: string): number {
   return rarityTierBand(raridade).rarity_floor;
 }
 
+/** Corpo por faixas de ATK (1–7); não-monstro = 0. */
 export function bodyWeight(card: Card): number {
-  if (card.card_type !== "Monster") return 1;
-  const atk = Number.parseInt(card.atk || "0", 10) || 0;
-  if (atk >= 3000) return 5;
-  if (atk >= 2500) return 4;
-  if (atk >= 2000) return 3;
-  if (atk >= 1500) return 2;
-  if (atk <= 1200) return 1;
-  return 2;
+  return deckBodyWeight(card);
 }
 
 function clampTo(n: number, floor: PowerTier, ceil: PowerTier): PowerTier {

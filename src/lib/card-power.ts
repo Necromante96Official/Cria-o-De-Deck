@@ -1,6 +1,6 @@
 import type { Card, PowerTier, SelectableTier } from "../types/card.ts";
 
-/** Peso de raridade para poder do deck (plano): N=1 R=2 SR=3 UR=4 */
+/** Peso de raridade para poder do deck: N=1 R=2 SR=3 UR=4 */
 export function deckRarityWeight(raridade: string): number {
   switch (raridade) {
     case "UR":
@@ -13,6 +13,23 @@ export function deckRarityWeight(raridade: string): number {
     default:
       return 1;
   }
+}
+
+/**
+ * Peso de corpo (mandante = ATK). Não-monstro = 0.
+ * ≤1000→1, 1001–1600→2, 1601–2000→3, 2001–2500→4,
+ * 2501–3500→5, 3501–4000→6, ≥4001→7
+ */
+export function deckBodyWeight(card: Card): number {
+  if (card.card_type !== "Monster") return 0;
+  const atk = Number.parseInt(card.atk || "0", 10) || 0;
+  if (atk >= 4001) return 7;
+  if (atk >= 3501) return 6;
+  if (atk >= 2501) return 5;
+  if (atk >= 2001) return 4;
+  if (atk >= 1601) return 3;
+  if (atk >= 1001) return 2;
+  return 1;
 }
 
 /** Normaliza texto de efeito para chave estável */
@@ -30,7 +47,16 @@ export function effectTextKey(desc_pt: string): string {
 }
 
 /**
- * Peso de efeito 3/4/5 para poder do deck.
+ * Converte tier de efeito T3/T4/T5 → peso de deck 1/2/3.
+ */
+export function effectTierToDeckWeight(tier: 3 | 4 | 5): number {
+  if (tier === 5) return 3;
+  if (tier === 4) return 2;
+  return 1;
+}
+
+/**
+ * Peso de efeito para poder do deck: T3→1, T4→2, T5→3 (0 se sem efeito).
  * Manual (effect-tiers.json) tem prioridade.
  */
 export function deckEffectWeight(
@@ -39,23 +65,25 @@ export function deckEffectWeight(
 ): number {
   if (!card.has_effect) return 0;
   if (manualTier === 3 || manualTier === 4 || manualTier === 5) {
-    return manualTier;
+    return effectTierToDeckWeight(manualTier);
   }
   const w = card.effect_weight || 1;
-  if (w >= 5) return 5;
-  if (w >= 4) return 4;
-  if (w >= 3) return 3;
-  // efeito fraco / soft → conta como 3
+  if (w >= 5) return 3;
+  if (w >= 4) return 2;
+  if (w >= 3) return 1;
   if (card.effect_tags?.includes("vanilla")) return 0;
-  return 3;
+  return 1;
 }
 
+/** Poder da carta: raridade + efeito_remap + corpo */
 export function cardDeckPower(
   card: Card,
   manualEffectTier?: PowerTier | null,
 ): number {
   return (
-    deckRarityWeight(card.raridade) + deckEffectWeight(card, manualEffectTier)
+    deckRarityWeight(card.raridade) +
+    deckEffectWeight(card, manualEffectTier) +
+    deckBodyWeight(card)
   );
 }
 
@@ -83,10 +111,14 @@ export interface PowerBand {
   max: number | null; // null = sem tecto
 }
 
+/**
+ * Bandas recalibradas para raridade+efeito_remap+corpo
+ * (máx. teórico ~14/carta; escala ~1.2× face à fórmula antiga raridade+efeito 3–5).
+ */
 export function powerBandForTier(tier: SelectableTier): PowerBand {
-  if (tier === 3) return { min: 140, max: 200 };
-  if (tier === 4) return { min: 210, max: 280 };
-  return { min: 300, max: null }; // Ultra Hard ≥300
+  if (tier === 3) return { min: 170, max: 250 };
+  if (tier === 4) return { min: 260, max: 360 };
+  return { min: 380, max: null };
 }
 
 export function powerInBand(total: number, band: PowerBand): boolean {

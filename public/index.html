@@ -42,7 +42,7 @@
       </button>
       <p class="brand-mark">Forbidden Legacy</p>
       <h1>Criação de Deck</h1>
-      <p class="tagline">Por tipo · Magias opcionais · Poder raridade+efeito · Dos Deuses</p>
+      <p class="tagline">Multi-tipo · Multi-atributo · Poder raridade+efeito+corpo · Dos Deuses</p>
       <nav class="tabs" role="tablist" aria-label="Secções">
         <button type="button" class="tab is-active" role="tab" aria-selected="true" data-tab="create"
           id="tab-create">Criar Deck</button>
@@ -55,112 +55,126 @@
 
     <section id="panel-create" class="panel is-active" role="tabpanel" aria-labelledby="tab-create">
       <div class="control-surface">
-        <div class="create-controls">
-          <div class="filter-group filter-theme">
-            <div class="chip-group filter-archetype">
-              <span class="chip-label">Arquetípico</span>
-              <div class="chips" id="archetype-chips" role="group" aria-label="Arquetípico"></div>
+        <div class="create-controls create-controls--compact">
+          <details class="menu-block" open>
+            <summary class="menu-block-summary">Tema</summary>
+            <div class="menu-block-body">
+              <div class="chip-group filter-archetype">
+                <span class="chip-label">Arquetípico</span>
+                <div class="chips chips--wrap" id="archetype-chips" role="group" aria-label="Arquetípico"></div>
+              </div>
+              <div class="filter-row filter-row--menus">
+                <div class="menu-dd" id="field-monster-tipo">
+                  <button type="button" class="menu-dd-toggle" id="btn-tipos-menu" aria-expanded="false"
+                    aria-controls="monster-tipos-panel">
+                    <span class="menu-dd-label">Tipo</span>
+                    <span class="menu-dd-value" id="tipos-summary">qualquer</span>
+                  </button>
+                  <div class="menu-dd-panel" id="monster-tipos-panel" hidden>
+                    <div class="menu-dd-options" id="monster-tipos-options" role="group" aria-label="Tipos de monstro">
+                    </div>
+                  </div>
+                </div>
+                <div class="menu-dd" id="field-monster-attr">
+                  <button type="button" class="menu-dd-toggle" id="btn-attrs-menu" aria-expanded="false"
+                    aria-controls="monster-attrs-panel">
+                    <span class="menu-dd-label">Atributo</span>
+                    <span class="menu-dd-value" id="attrs-summary">qualquer</span>
+                  </button>
+                  <div class="menu-dd-panel" id="monster-attrs-panel" hidden>
+                    <div class="menu-dd-options" id="monster-attrs-options" role="group" aria-label="Atributos"></div>
+                  </div>
+                </div>
+                <label class="field field--compact">
+                  <span>Dificuldade</span>
+                  <select id="tier">
+                    <option value="3" selected>T3 — Mediano</option>
+                    <option value="4">T4 — Hard</option>
+                    <option value="5">T5 — Ultra Hard</option>
+                  </select>
+                </label>
+                <label class="field field--compact">
+                  <span>Deuses</span>
+                  <select id="gods-mode">
+                    <option value="off" selected>Sem deuses</option>
+                    <option value="gods_1">1 deus</option>
+                    <option value="gods_2">2 deuses</option>
+                    <option value="gods_3">3 deuses</option>
+                  </select>
+                </label>
+              </div>
             </div>
-            <label class="field" id="field-monster-tipo">
-              <span>Tipo</span>
-              <select id="monster-tipo">
-                <option value="">— raça —</option>
-              </select>
-            </label>
-            <label class="field" id="field-monster-attr">
-              <span>Atributo</span>
-              <select id="monster-attr">
-                <option value="">— atributo —</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Dificuldade</span>
-              <select id="tier">
-                <option value="3" selected>T3 — Mediano</option>
-                <option value="4">T4 — Hard</option>
-                <option value="5">T5 — Ultra Hard</option>
-              </select>
-            </label>
-            <label class="field">
-              <span>Deuses</span>
-              <select id="gods-mode">
-                <option value="off" selected>Sem deuses</option>
-                <option value="gods_1">1 deus</option>
-                <option value="gods_2">2 deuses</option>
-                <option value="gods_3">3 deuses</option>
-              </select>
-            </label>
-          </div>
-          <div class="filter-group filter-quota">
-            <label class="field field-qty">
-              <span>Magias</span>
-              <select id="qty-spell">
-                <option value="0">0</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3" selected>3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
-                <option value="11">11</option>
-                <option value="12">12</option>
-                <option value="13">13</option>
-                <option value="14">14</option>
-                <option value="15">15</option>
-              </select>
-            </label>
-            <label class="field field-qty">
-              <span>Equips</span>
-              <select id="qty-equip">
-                <option value="0">0</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7" selected>7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
-                <option value="11">11</option>
-                <option value="12">12</option>
-                <option value="13">13</option>
-                <option value="14">14</option>
-                <option value="15">15</option>
-              </select>
-            </label>
-            <label class="field field-qty">
-              <span>Armadilhas</span>
-              <select id="qty-trap">
-                <option value="0">0</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6" selected>6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
-                <option value="11">11</option>
-                <option value="12">12</option>
-                <option value="13">13</option>
-                <option value="14">14</option>
-                <option value="15">15</option>
-              </select>
-            </label>
-          </div>
-          <div class="actions">
+          </details>
+          <details class="menu-block">
+            <summary class="menu-block-summary">Quotas</summary>
+            <div class="menu-block-body filter-group filter-quota">
+              <label class="field field-qty">
+                <span>Magias</span>
+                <select id="qty-spell">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                  <option value="11">11</option>
+                  <option value="12">12</option>
+                  <option value="13">13</option>
+                  <option value="14">14</option>
+                  <option value="15">15</option>
+                </select>
+              </label>
+              <label class="field field-qty">
+                <span>Equips</span>
+                <select id="qty-equip">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7" selected>7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                  <option value="11">11</option>
+                  <option value="12">12</option>
+                  <option value="13">13</option>
+                  <option value="14">14</option>
+                  <option value="15">15</option>
+                </select>
+              </label>
+              <label class="field field-qty">
+                <span>Armadilhas</span>
+                <select id="qty-trap">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6" selected>6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                  <option value="11">11</option>
+                  <option value="12">12</option>
+                  <option value="13">13</option>
+                  <option value="14">14</option>
+                  <option value="15">15</option>
+                </select>
+              </label>
+            </div>
+          </details>
+          <div class="actions actions--compact">
             <button type="button" class="btn primary" id="btn-generate">Gerar deck</button>
-            <button type="button" class="btn ghost" id="btn-save-seed" disabled>Salvar seed</button>
-            <button type="button" class="btn ghost" id="btn-saved-seeds" aria-expanded="false"
-              aria-controls="seeds-panel">Seeds salvas</button>
             <button type="button" class="btn ghost" id="btn-save-deck" disabled>Salvar deck</button>
             <button type="button" class="btn ghost" id="btn-saved-decks" aria-expanded="false"
               aria-controls="decks-panel">Decks salvos</button>
@@ -170,15 +184,6 @@
       </div>
 
       <div class="deck-stage">
-        <aside id="seeds-panel" class="seeds-panel side-panel" hidden>
-          <div class="seeds-panel-head">
-            <h2>Seeds salvas</h2>
-            <button type="button" class="btn ghost seeds-close" id="btn-close-seeds">Fechar</button>
-          </div>
-          <p class="seeds-status" id="seeds-status"></p>
-          <div class="seeds-list" id="seeds-list" role="list"></div>
-        </aside>
-
         <aside id="decks-panel" class="decks-panel side-panel" hidden>
           <div class="seeds-panel-head">
             <h2>Decks salvos</h2>
@@ -210,7 +215,7 @@
           <div class="sum-item"><b id="sum-equip">0</b><span>Equip</span></div>
           <div class="sum-item"><b id="sum-trap">0</b><span>Trap</span></div>
         </div>
-        <p class="gen-meta" id="gen-meta">Em Por tipo, escolhe raça e/ou atributo; depois gera o deck.</p>
+        <p class="gen-meta" id="gen-meta">Escolhe arquetípico e/ou tipo/atributo; depois gera o deck.</p>
         <p class="warnings" id="deck-warnings"></p>
 
         <div class="deck-toolbar" id="deck-toolbar" hidden>
@@ -309,11 +314,12 @@
           <div class="guide-section-body">
             <dl class="guide-dl">
               <dt>Arquetípico</dt>
-              <dd><strong>Por tipo</strong> — escolhe raça e/ou atributo (ex.: Aqua + Water). Todos os monstros batem
-                nos filtros. <strong>Nomeados</strong> — pool do tema + blacklist cruzada.</dd>
+              <dd>Podes combinar vários temas. <strong>Por tipo</strong> = sem tema nomeado — exige raça e/ou
+                atributo. Tipos e atributos são <strong>multi-select</strong> e funcionam também com arquetípicos.
+                Deuses / Divine-Beast não entram no filtro por tipo.</dd>
               <dt>Dificuldade</dt>
-              <dd>T3 Mediano · T4 Hard · T5 Ultra Hard — define a faixa de <em>poder total</em> do deck (ver secção
-                Poder do deck).</dd>
+              <dd>T3 Mediano · T4 Hard · T5 Ultra Hard — define a faixa de <em>poder total</em> do deck (raridade +
+                efeito remapeado + corpo ATK).</dd>
               <dt>Deuses</dt>
               <dd>Sem deuses, ou exactamente 1 / 2 / 3 (Obelisk, Slifer, Ra — a seed decide quais).</dd>
               <dt>Magias / Equips / Armadilhas</dt>
@@ -328,13 +334,11 @@
               <dd>O × na arte remove a carta do deck (sem abrir o painel).</dd>
               <dt>Quantidade</dt>
               <dd>Clica na <strong>arte</strong> da carta para abrir o seletor de cópias (1–3; deuses: máx. 1).
-                Clica no <strong>nome</strong> para ver os detalhes.</dd>
-              <dt>Seeds</dt>
-              <dd><strong>Salvar seed</strong> guarda a combinação actual; <strong>Seeds salvas</strong> permite
-                carregar ou apagar.</dd>
-              <dt>Decks editados</dt>
-              <dd><strong>Salvar deck</strong> guarda a lista exacta de cartas; <strong>Decks salvos</strong> carrega
-                sem regenerar. <strong>Exportar Excel</strong> descarrega o deck em .xlsx.</dd>
+                Clica no <strong>nome</strong> para ver os detalhes e, se tiver efeito, classificar o tier.</dd>
+              <dt>Decks salvos</dt>
+              <dd><strong>Salvar deck</strong> guarda a lista exacta de cartas <strong>e</strong> a seed + opções de
+                geração. Em Decks salvos podes carregar o deck ou regenerar com a mesma seed. <strong>Exportar
+                  Excel</strong> descarrega o deck em .xlsx.</dd>
             </dl>
           </div>
         </details>
@@ -377,28 +381,33 @@
           <div class="guide-section-body">
             <ul>
               <li>Carta <strong>vanilla</strong> (sem efeito) → peso de efeito <strong>0</strong>.</li>
-              <li>Com efeito → peso <strong>3, 4 ou 5</strong> (Tier do efeito).</li>
-              <li>Na aba <strong>Efeitos</strong> podes reclassificar cada texto único e gravar; o gerador passa a usar
-                essas escolhas.</li>
+              <li>Com efeito → peso de deck <strong>1 / 2 / 3</strong> (Tier T3 / T4 / T5).</li>
+              <li>Na aba <strong>Efeitos</strong> ou no <strong>modal da carta</strong> podes reclassificar e gravar.
+              </li>
             </ul>
+          </div>
+        </details>
+
+        <details class="guide-section">
+          <summary>Peso de corpo (ATK)</summary>
+          <div class="guide-section-body">
+            <p>O ATK manda. Faixas: ≤1000→1 · 1001–1600→2 · 1601–2000→3 · 2001–2500→4 · 2501–3500→5 · 3501–4000→6 ·
+              ≥4001→7. Não-monstro = 0.</p>
           </div>
         </details>
 
         <details class="guide-section">
           <summary>Poder da carta</summary>
           <div class="guide-section-body">
-            <p class="guide-formula">Poder da carta = peso raridade + peso efeito</p>
-            <p>Exemplo: <span class="badge UR">UR</span> com efeito Tier 5 → <strong>4 + 5 = 9</strong>.</p>
-            <p>Se a carta entrar com 2 cópias, essa carta contribui <strong>9 × 2 = 18</strong> para o poder do deck.
-            </p>
+            <p class="guide-formula">Poder = raridade + efeito (1–3) + corpo ATK</p>
+            <p>Exemplo: <span class="badge UR">UR</span> com efeito T5 e 3000 ATK → <strong>4 + 3 + 5 = 12</strong>.</p>
           </div>
         </details>
 
         <details class="guide-section">
           <summary>Poder do deck e dificuldade</summary>
           <div class="guide-section-body">
-            <p><strong>Poder do deck</strong> = soma do poder de todas as cópias. O gerador tenta cair na faixa da
-              dificuldade:</p>
+            <p><strong>Poder do deck</strong> = soma do poder de todas as cópias. Faixas:</p>
             <table class="guide-table">
               <thead>
                 <tr>
@@ -409,19 +418,18 @@
               <tbody>
                 <tr>
                   <td>T3 — Mediano</td>
-                  <td><strong>140 – 200</strong></td>
+                  <td><strong>170 – 250</strong></td>
                 </tr>
                 <tr>
                   <td>T4 — Hard</td>
-                  <td><strong>210 – 280</strong></td>
+                  <td><strong>260 – 360</strong></td>
                 </tr>
                 <tr>
                   <td>T5 — Ultra Hard</td>
-                  <td><strong>≥ 300</strong> (sem teto)</td>
+                  <td><strong>≥ 380</strong> (sem teto)</td>
                 </tr>
               </tbody>
             </table>
-            <p>O resumo do deck mostra Cartas, Poder, Tier médio e a composição (Monstro / Magia / Equip / Trap).</p>
           </div>
         </details>
 
@@ -452,6 +460,8 @@
       </div>
     </article>
   </div>
+
+  <div id="toast-host" class="toast-host" aria-live="polite" aria-relevant="additions"></div>
 
   <script src="./app.js"></script>
 </body>

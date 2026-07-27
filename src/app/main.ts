@@ -1,4 +1,11 @@
-import { deckTotalPower, effectTextKey } from "../lib/card-power.ts";
+import {
+  cardDeckPower,
+  deckBodyWeight,
+  deckEffectWeight,
+  deckRarityWeight,
+  deckTotalPower,
+  effectTextKey,
+} from "../lib/card-power.ts";
 import { exportDeckToExcel } from "../lib/deck-export.ts";
 import { generateDeck } from "../lib/deck-generator.ts";
 import {
@@ -24,6 +31,7 @@ import type {
   NpcCalibration,
   PowerTier,
   SavedDeckEntry,
+  SavedDeckOptions,
   SavedDecksFile,
   SavedSeedEntry,
   SavedSeedsFile,
@@ -37,7 +45,6 @@ const state = {
   npcCalibration: null as NpcCalibration | null,
   effectTiers: {} as Record<string, 3 | 4 | 5>,
   generationBans: {} as Record<string, string[]>,
-  savedSeeds: [] as SavedSeedEntry[],
   loadBanOverride: null as string[] | null,
   effectRows: [] as Array<{
     key: string;
@@ -60,6 +67,8 @@ const state = {
   savedDecks: [] as SavedDeckEntry[],
   lastSeed: null as number | null,
   selectedArchetypes: new Set<string>(["livre"]),
+  selectedTipos: new Set<string>(),
+  selectedAttrs: new Set<string>(),
 };
 
 const el = {
@@ -72,19 +81,22 @@ const el = {
   archetypeChips: document.getElementById("archetype-chips")!,
   deckToolbar: document.getElementById("deck-toolbar")!,
   btnAddCard: document.getElementById("btn-add-card") as HTMLButtonElement,
-  monsterTipo: document.getElementById("monster-tipo") as HTMLSelectElement,
   fieldMonsterTipo: document.getElementById("field-monster-tipo")!,
-  monsterAttr: document.getElementById("monster-attr") as HTMLSelectElement,
   fieldMonsterAttr: document.getElementById("field-monster-attr")!,
+  btnTiposMenu: document.getElementById("btn-tipos-menu") as HTMLButtonElement,
+  btnAttrsMenu: document.getElementById("btn-attrs-menu") as HTMLButtonElement,
+  tiposPanel: document.getElementById("monster-tipos-panel")!,
+  attrsPanel: document.getElementById("monster-attrs-panel")!,
+  tiposOptions: document.getElementById("monster-tipos-options")!,
+  attrsOptions: document.getElementById("monster-attrs-options")!,
+  tiposSummary: document.getElementById("tipos-summary")!,
+  attrsSummary: document.getElementById("attrs-summary")!,
   qtySpell: document.getElementById("qty-spell") as HTMLSelectElement,
   qtyEquip: document.getElementById("qty-equip") as HTMLSelectElement,
   qtyTrap: document.getElementById("qty-trap") as HTMLSelectElement,
   tier: document.getElementById("tier") as HTMLSelectElement,
   godsMode: document.getElementById("gods-mode") as HTMLSelectElement,
   btnGenerate: document.getElementById("btn-generate")!,
-  btnSaveSeed: document.getElementById("btn-save-seed") as HTMLButtonElement,
-  btnSavedSeeds: document.getElementById("btn-saved-seeds")!,
-  btnCloseSeeds: document.getElementById("btn-close-seeds")!,
   btnSaveDeck: document.getElementById("btn-save-deck") as HTMLButtonElement,
   btnSavedDecks: document.getElementById("btn-saved-decks")!,
   btnCloseDecks: document.getElementById("btn-close-decks")!,
@@ -97,9 +109,6 @@ const el = {
   pickerList: document.getElementById("picker-list")!,
   pickerStatus: document.getElementById("picker-status")!,
   btnClosePicker: document.getElementById("btn-close-picker")!,
-  seedsPanel: document.getElementById("seeds-panel")!,
-  seedsList: document.getElementById("seeds-list")!,
-  seedsStatus: document.getElementById("seeds-status")!,
   btnSaveEffects: document.getElementById("btn-save-effects")!,
   genMeta: document.getElementById("gen-meta")!,
   warnings: document.getElementById("deck-warnings")!,
@@ -134,6 +143,7 @@ const el = {
   guide: document.getElementById("guide")!,
   guideBackdrop: document.getElementById("guide-backdrop")!,
   guideClose: document.getElementById("guide-close")!,
+  toastHost: document.getElementById("toast-host")!,
 };
 
 function cacheBust(path: string): string {
@@ -205,15 +215,17 @@ function normBanPart(s: string): string {
     .replace(/\s+/g, " ");
 }
 
-/** Chave de ban: raça|atributo (vazios se não seleccionados). */
-function banConfigKey(tipo?: string | null, atributo?: string | null): string {
-  return `${normBanPart(tipo || "")}|${normBanPart(atributo || "")}`;
+/** Chave de ban: tipos|atributos (listas ordenadas). */
+function banConfigKey(tipos?: string[] | null, attrs?: string[] | null): string {
+  const t = (tipos || []).map(normBanPart).filter(Boolean).sort().join(",");
+  const a = (attrs || []).map(normBanPart).filter(Boolean).sort().join(",");
+  return `${t}|${a}`;
 }
 
 function bannedSlugsForCurrentConfig(): string[] {
-  if (state.loadBanOverride) return state.loadBanOverride;
-  const key = banConfigKey(el.monsterTipo.value, el.monsterAttr.value);
-  return state.generationBans[key] || [];
+  if (state.loadBanOverride) return [...state.loadBanOverride];
+  const key = banConfigKey(getSelectedTipos(), getSelectedAttrs());
+  return [...(state.generationBans[key] || [])];
 }
 
 function freshSeed(): number {
@@ -224,8 +236,15 @@ function freshSeed(): number {
   );
 }
 
-function syncSaveSeedButton(): void {
-  el.btnSaveSeed.disabled = !state.deck || state.deck.total <= 0;
+function showToast(message: string, kind: "ok" | "err" | "info" = "info"): void {
+  const node = document.createElement("div");
+  node.className = `toast toast--${kind}`;
+  node.textContent = message;
+  el.toastHost.appendChild(node);
+  window.setTimeout(() => {
+    node.classList.add("toast--out");
+    window.setTimeout(() => node.remove(), 280);
+  }, 2800);
 }
 
 function syncDeckActionButtons(): void {
@@ -258,15 +277,30 @@ function getSelectedArchetypeIds(): string[] {
   return ids.length ? ids : ["livre"];
 }
 
-function isPorTipoMode(): boolean {
+function isLivreMode(): boolean {
   return getSelectedArchetypeIds().includes("livre");
+}
+
+function getSelectedTipos(): string[] {
+  return [...state.selectedTipos];
+}
+
+function getSelectedAttrs(): string[] {
+  return [...state.selectedAttrs];
+}
+
+function setSelectedFilters(tipos: string[], attrs: string[]): void {
+  state.selectedTipos = new Set(tipos.filter(Boolean));
+  state.selectedAttrs = new Set(attrs.filter(Boolean));
+  syncFilterSummaries();
+  renderTipoAttrMenus();
+  persistUi();
 }
 
 function setArchetypeSelection(ids: string[]): void {
   state.selectedArchetypes.clear();
   for (const id of ids) state.selectedArchetypes.add(id);
   renderArchetypeChips();
-  syncTipoVisibility();
   persistUi();
 }
 
@@ -369,19 +403,14 @@ function applyEditableToDisplay(): void {
 }
 
 function closeAllSidePanels(): void {
-  el.seedsPanel.hidden = true;
   el.decksPanel.hidden = true;
   el.pickerPanel.hidden = true;
-  el.btnSavedSeeds.setAttribute("aria-expanded", "false");
   el.btnSavedDecks.setAttribute("aria-expanded", "false");
   syncSidePanelBackdrop();
 }
 
 function syncSidePanelBackdrop(): void {
-  const anyOpen =
-    !el.seedsPanel.hidden ||
-    !el.decksPanel.hidden ||
-    !el.pickerPanel.hidden;
+  const anyOpen = !el.decksPanel.hidden || !el.pickerPanel.hidden;
   el.deckStage?.classList.toggle("deck-stage--panel-open", anyOpen);
   const mobile = window.matchMedia("(max-width: 720px)").matches;
   const backdrop = document.getElementById("side-panel-backdrop");
@@ -399,25 +428,12 @@ function ensureSidePanelBackdrop(): HTMLElement {
     backdrop.className = "side-panel-backdrop";
     backdrop.hidden = true;
     backdrop.addEventListener("click", () => {
-      setSeedsPanelOpen(false);
       setDecksPanelOpen(false);
       setPickerPanelOpen(false);
     });
     document.body.appendChild(backdrop);
   }
   return backdrop;
-}
-
-function setSeedsPanelOpen(open: boolean): void {
-  if (open) {
-    closeAllSidePanels();
-    el.seedsPanel.hidden = false;
-    el.btnSavedSeeds.setAttribute("aria-expanded", "true");
-  } else {
-    el.seedsPanel.hidden = true;
-    el.btnSavedSeeds.setAttribute("aria-expanded", "false");
-  }
-  syncSidePanelBackdrop();
 }
 
 function setDecksPanelOpen(open: boolean): void {
@@ -638,7 +654,6 @@ function setCardQty(slug: string, target: number): void {
   if (clamped === 0) {
     getDeckWrap(slug)?.remove();
     if (state.qtyPopoverSlug === slug) closeQtyPopover();
-    syncSaveSeedButton();
     syncDeckActionButtons();
     return;
   }
@@ -652,8 +667,6 @@ function setCardQty(slug: string, target: number): void {
 
   updateDeckSlotDom(wrap, slug);
   if (state.qtyPopoverSlug === slug) attachQtyPopover(wrap, slug);
-
-  syncSaveSeedButton();
   syncDeckActionButtons();
 }
 
@@ -818,106 +831,19 @@ function formatSeedDate(iso: string): string {
   }
 }
 
-function autoSeedLabel(entry: Pick<SavedSeedEntry, "options" | "seed">): string {
-  const o = entry.options;
-  const archIds = normalizeSeedArchetypeIds(o);
-  const theme =
-    o.monsterTipo || o.monsterAtributo
-      ? [o.monsterTipo, o.monsterAtributo].filter(Boolean).join("/")
-      : archetypeIdsLabel(archIds);
-  return `${theme} T${o.targetTier} · ${o.slotTargets.spell}/${o.slotTargets.equip}/${o.slotTargets.trap} · #${entry.seed}`;
-}
 
-function renderSavedSeeds(): void {
-  const seeds = state.savedSeeds;
-  el.seedsStatus.textContent = seeds.length
-    ? `${seeds.length} seed(s) guardada(s)`
-    : "Nenhuma seed guardada ainda.";
-  const frag = document.createDocumentFragment();
-  for (const s of seeds) {
-    const card = document.createElement("article");
-    card.className = "seed-card";
-    card.setAttribute("role", "listitem");
 
-    const title = document.createElement("p");
-    title.className = "seed-card-title";
-    title.textContent = s.label || autoSeedLabel(s);
-
-    const o = s.options;
-    const r = s.result;
-    const gods =
-      o.godsMode === "off"
-        ? "sem deuses"
-        : o.godsMode.replace("gods_", "") + " deus(es)";
-    const meta = document.createElement("p");
-    meta.className = "seed-card-meta";
-    meta.innerHTML = escapeHtml(
-      [
-        `Seed ${s.seed} · ${formatSeedDate(s.saved_at)}`,
-        `${archetypeIdsLabel(normalizeSeedArchetypeIds(o))}${o.monsterTipo ? ` · ${o.monsterTipo}` : ""}${o.monsterAtributo ? ` · ${o.monsterAtributo}` : ""}`,
-        `T${o.targetTier} · ${gods} · Magia ${o.slotTargets.spell} · Equip ${o.slotTargets.equip} · Trap ${o.slotTargets.trap}`,
-        `${r.total} cartas · poder ${r.total_deck_power} · tier méd. ${r.average_power_tier}`,
-        `M${r.composition.monster} / Mg${r.composition.spell} / Eq${r.composition.equip} / Tr${r.composition.trap}`,
-        o.bannedSlugs.length ? `${o.bannedSlugs.length} ban(s)` : "sem bans",
-        r.warnings.length ? `${r.warnings.length} aviso(s)` : "sem avisos",
-      ].join("\n"),
-    ).replace(/\n/g, "<br>");
-
-    const actions = document.createElement("div");
-    actions.className = "seed-card-actions";
-
-    const loadBtn = document.createElement("button");
-    loadBtn.type = "button";
-    loadBtn.className = "btn primary";
-    loadBtn.textContent = "Carregar";
-    loadBtn.addEventListener("click", () => {
-      loadSavedSeed(s);
-    });
-
-    const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "btn ghost";
-    delBtn.textContent = "Apagar";
-    delBtn.addEventListener("click", () => {
-      void deleteSavedSeed(s.id);
-    });
-
-    actions.append(loadBtn, delBtn);
-    card.append(title, meta, actions);
-    frag.appendChild(card);
-  }
-  el.seedsList.replaceChildren(frag);
-}
-
-async function fetchSavedSeeds(): Promise<void> {
-  if (backendAvailable) {
-    try {
-      const res = await fetch("/api/saved-seeds");
-      const json = (await res.json()) as SavedSeedsFile;
-      state.savedSeeds = Array.isArray(json.seeds) ? json.seeds : [];
-      renderSavedSeeds();
-      return;
-    } catch {
-      /* fall through para localStorage */
-    }
-  }
-  const local = lsGet<SavedSeedsFile>(LS_SAVED_SEEDS, {
-    updated_at: null,
-    seeds: [],
-  });
-  state.savedSeeds = Array.isArray(local.seeds) ? local.seeds : [];
-  renderSavedSeeds();
-}
 
 function autoDeckLabel(): string {
   const deck = state.deck;
-  if (!deck) return `Deck ${new Date().toLocaleDateString("pt-BR")}`;
-  const theme =
-    deck.monster_tipo || deck.monster_atributo
-      ? [deck.monster_tipo, deck.monster_atributo].filter(Boolean).join("/")
-      : deck.archetype_id;
+  const arch = archetypeIdsLabel(getSelectedArchetypeIds());
+  const tipos = getSelectedTipos();
+  const attrs = getSelectedAttrs();
+  const filters = [tipos.join("/"), attrs.join("/")].filter(Boolean).join(" · ");
+  const theme = filters ? `${arch} · ${filters}` : arch;
   const snap = buildEditableSnapshot();
-  return `${theme} · ${snap?.total ?? deck.total} cartas · ${formatSeedDate(new Date().toISOString())}`;
+  const seedBit = deck?.seed != null ? ` · seed ${deck.seed}` : "";
+  return `${theme} · ${snap?.total ?? deck?.total ?? 0} cartas${seedBit} · ${formatSeedDate(new Date().toISOString())}`;
 }
 
 function renderSavedDecks(): void {
@@ -942,7 +868,9 @@ function renderSavedDecks(): void {
         `${formatSeedDate(d.saved_at)}`,
         `${d.total} cartas · poder ${d.total_deck_power} · tier méd. ${d.average_power_tier}`,
         `M${d.composition.monster} / Mg${d.composition.spell} / Eq${d.composition.equip} / Tr${d.composition.trap}`,
-        d.meta?.seed != null ? `Seed origem ${d.meta.seed}` : "",
+        d.seed != null || d.meta?.seed != null
+          ? `Seed ${d.seed ?? d.meta?.seed}`
+          : "",
       ]
         .filter(Boolean)
         .join("\n"),
@@ -959,6 +887,15 @@ function renderSavedDecks(): void {
       loadSavedDeck(d);
     });
 
+    const regenBtn = document.createElement("button");
+    regenBtn.type = "button";
+    regenBtn.className = "btn ghost";
+    regenBtn.textContent = "Regenerar";
+    regenBtn.disabled = d.seed == null && d.meta?.seed == null && !d.options;
+    regenBtn.addEventListener("click", () => {
+      regenerateSavedDeck(d);
+    });
+
     const delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "btn ghost";
@@ -967,7 +904,7 @@ function renderSavedDecks(): void {
       void deleteSavedDeck(d.id);
     });
 
-    actions.append(loadBtn, delBtn);
+    actions.append(loadBtn, regenBtn, delBtn);
     card.append(title, meta, actions);
     frag.appendChild(card);
   }
@@ -999,6 +936,7 @@ async function saveCurrentDeck(): Promise<void> {
   const deck = state.deck;
   if (!snap || !deck) return;
 
+  const options = collectGenerationOptions();
   const entry: SavedDeckEntry = {
     id: crypto.randomUUID(),
     saved_at: new Date().toISOString(),
@@ -1008,15 +946,23 @@ async function saveCurrentDeck(): Promise<void> {
     total: snap.total,
     total_deck_power: snap.total_deck_power,
     average_power_tier: snap.average_power_tier,
+    seed: deck.seed,
+    options,
+    warnings: [...(deck.warnings || [])],
+    tags_used: [...(deck.tags_used || [])],
     meta: {
-      archetype_ids: getSelectedArchetypeIds(),
-      archetype_id: getSelectedArchetypeIds().join("+"),
-      target_tier: deck.target_tier as SelectableTier,
-      gods_mode: deck.gods_mode,
-      monster_tipo: deck.monster_tipo ?? null,
-      monster_atributo: deck.monster_atributo ?? null,
+      archetype_ids: options.archetypeIds || [],
+      archetype_id: (options.archetypeIds || []).join("+"),
+      target_tier: options.targetTier,
+      gods_mode: options.godsMode,
+      monster_tipos: options.monsterTipos || [],
+      monster_atributos: options.monsterAtributos || [],
+      monster_tipo: (options.monsterTipos || [])[0] ?? null,
+      monster_atributo: (options.monsterAtributos || [])[0] ?? null,
       seed: deck.seed,
-      include_spells: deck.include_spells,
+      include_spells: options.slotTargets.spell > 0,
+      slot_targets: { ...options.slotTargets },
+      banned_slugs: [...options.bannedSlugs],
     },
   };
 
@@ -1040,14 +986,16 @@ async function saveCurrentDeck(): Promise<void> {
         setDecksPanelOpen(true);
         renderSavedDecks();
         el.decksStatus.textContent = "Deck guardado.";
+        showToast("Deck guardado com seed.", "ok");
         syncDeckActionButtons();
         return;
       }
       el.decksStatus.textContent = `Falha: ${json.error || res.status}`;
+      showToast("Falha ao guardar deck.", "err");
       syncDeckActionButtons();
       return;
     } catch {
-      /* fall through para localStorage */
+      /* fall through */
     }
   }
   state.savedDecks.unshift(entry);
@@ -1058,6 +1006,7 @@ async function saveCurrentDeck(): Promise<void> {
   setDecksPanelOpen(true);
   renderSavedDecks();
   el.decksStatus.textContent = "Deck guardado (neste navegador).";
+  showToast("Deck guardado neste navegador.", "ok");
   syncDeckActionButtons();
 }
 
@@ -1093,41 +1042,145 @@ async function deleteSavedDeck(id: string): Promise<void> {
   renderSavedDecks();
 }
 
-function loadSavedDeck(entry: SavedDeckEntry): void {
+function applyGenerationOptions(o: SavedDeckOptions): void {
+  setArchetypeSelection(normalizeSeedArchetypeIds(o));
+  const tipos =
+    o.monsterTipos?.length
+      ? o.monsterTipos
+      : o.monsterTipo
+        ? [o.monsterTipo]
+        : [];
+  const attrs =
+    o.monsterAtributos?.length
+      ? o.monsterAtributos
+      : o.monsterAtributo
+        ? [o.monsterAtributo]
+        : [];
+  setSelectedFilters(tipos, attrs);
+  el.tier.value = String(o.targetTier);
+  el.godsMode.value = o.godsMode;
+  el.qtySpell.value = String(o.slotTargets.spell);
+  el.qtyEquip.value = String(o.slotTargets.equip);
+  el.qtyTrap.value = String(o.slotTargets.trap);
+  state.loadBanOverride = [...(o.bannedSlugs || [])];
+}
+
+function collectGenerationOptions(): SavedDeckOptions {
+  const archIds = getSelectedArchetypeIds();
+  const tier = Number(el.tier.value) as SelectableTier;
+  const godsRaw = el.godsMode.value;
+  const godsMode: GodsMode =
+    godsRaw === "gods_1" || godsRaw === "gods_2" || godsRaw === "gods_3"
+      ? godsRaw
+      : "off";
+  return {
+    archetypeIds: archIds,
+    targetTier: tier === 3 || tier === 4 || tier === 5 ? tier : 3,
+    godsMode,
+    monsterTipos: getSelectedTipos(),
+    monsterAtributos: getSelectedAttrs(),
+    monsterTipo: getSelectedTipos()[0] ?? null,
+    monsterAtributo: getSelectedAttrs()[0] ?? null,
+    slotTargets: {
+      spell: Number(el.qtySpell.value) || 0,
+      equip: Number(el.qtyEquip.value) || 0,
+      trap: Number(el.qtyTrap.value) || 0,
+    },
+    bannedSlugs: [...bannedSlugsForCurrentConfig()],
+  };
+}
+
+function optionsFromDeckMeta(entry: SavedDeckEntry): SavedDeckOptions | null {
+  if (entry.options) return entry.options;
   const meta = entry.meta;
-  const metaIds = meta?.archetype_ids?.length
+  if (!meta) return null;
+  const ids = meta.archetype_ids?.length
     ? meta.archetype_ids
-    : meta?.archetype_id
+    : meta.archetype_id
       ? [meta.archetype_id]
       : ["livre"];
-  setArchetypeSelection(metaIds);
-  if (meta?.monster_tipo != null) el.monsterTipo.value = meta.monster_tipo;
-  if (meta?.monster_atributo != null) el.monsterAttr.value = meta.monster_atributo;
-  if (meta?.target_tier) el.tier.value = String(meta.target_tier);
-  if (meta?.gods_mode) el.godsMode.value = meta.gods_mode;
+  return {
+    archetypeIds: ids,
+    targetTier: meta.target_tier || 3,
+    godsMode: meta.gods_mode || "off",
+    monsterTipos:
+      meta.monster_tipos?.length
+        ? meta.monster_tipos
+        : meta.monster_tipo
+          ? [meta.monster_tipo]
+          : [],
+    monsterAtributos:
+      meta.monster_atributos?.length
+        ? meta.monster_atributos
+        : meta.monster_atributo
+          ? [meta.monster_atributo]
+          : [],
+    slotTargets: meta.slot_targets || {
+      spell: Number(el.qtySpell.value) || 0,
+      equip: Number(el.qtyEquip.value) || 0,
+      trap: Number(el.qtyTrap.value) || 0,
+    },
+    bannedSlugs: meta.banned_slugs || [],
+  };
+}
+
+function loadSavedDeck(entry: SavedDeckEntry): void {
+  const opts = optionsFromDeckMeta(entry);
+  if (opts) applyGenerationOptions(opts);
+  const meta = entry.meta;
+  const metaIds = opts
+    ? normalizeSeedArchetypeIds(opts)
+    : meta?.archetype_ids?.length
+      ? meta.archetype_ids
+      : meta?.archetype_id
+        ? [meta.archetype_id]
+        : ["livre"];
 
   state.editableDeck = entriesToDeckState(entry.entries, state.bySlug, EDIT_OPTS);
+  const seed = entry.seed ?? meta?.seed ?? freshSeed();
   state.deck = {
     archetype_id: metaIds.join("+"),
-    target_tier: meta?.target_tier || 3,
-    gods_mode: meta?.gods_mode || "off",
+    target_tier: opts?.targetTier || meta?.target_tier || 3,
+    gods_mode: opts?.godsMode || meta?.gods_mode || "off",
     total: entry.total,
     entries: entry.entries.map((e) => ({ ...e })),
     composition: { ...entry.composition },
     average_power_tier: entry.average_power_tier,
     total_deck_power: entry.total_deck_power,
-    tags_used: [],
-    warnings: [],
-    seed: meta?.seed ?? freshSeed(),
-    monster_tipo: meta?.monster_tipo ?? undefined,
-    monster_atributo: meta?.monster_atributo ?? undefined,
-    include_spells: meta?.include_spells,
+    tags_used: entry.tags_used || [],
+    warnings: entry.warnings || [],
+    seed,
+    monster_tipos: opts?.monsterTipos,
+    monster_atributos: opts?.monsterAtributos,
+    monster_tipo: opts?.monsterTipos?.[0],
+    monster_atributo: opts?.monsterAtributos?.[0],
+    include_spells: (opts?.slotTargets.spell ?? 0) > 0,
   };
-  if (meta?.seed != null) state.lastSeed = meta.seed;
+  state.lastSeed = seed;
+  state.loadBanOverride = null;
 
   renderDeck();
   persistUi();
   el.decksStatus.textContent = `Deck "${entry.label}" carregado.`;
+  showToast("Deck carregado.", "ok");
+  switchTab("create");
+  setDecksPanelOpen(false);
+}
+
+function regenerateSavedDeck(entry: SavedDeckEntry): void {
+  const opts = optionsFromDeckMeta(entry);
+  if (!opts) {
+    showToast("Este deck não tem opções de geração.", "err");
+    return;
+  }
+  applyGenerationOptions(opts);
+  const seed = entry.seed ?? entry.meta?.seed;
+  try {
+    runGenerate(seed);
+  } finally {
+    state.loadBanOverride = null;
+  }
+  showToast(seed != null ? `Regenerado com seed ${seed}.` : "Deck regenerado.", "ok");
   switchTab("create");
   setDecksPanelOpen(false);
 }
@@ -1242,157 +1295,8 @@ function addCardFromPicker(slug: string): void {
   el.pickerStatus.textContent = `${card.nome_pt || card.nome} adicionada.`;
 }
 
-async function saveCurrentSeed(): Promise<void> {
-  const deck = state.deck;
-  if (!deck) return;
-  applyEditableToDisplay();
-  const snap = buildEditableSnapshot();
-  const archIds = getSelectedArchetypeIds();
-  const tier = Number(el.tier.value) as SelectableTier;
-  const godsRaw = el.godsMode.value;
-  const godsMode: GodsMode =
-    godsRaw === "gods_1" || godsRaw === "gods_2" || godsRaw === "gods_3"
-      ? godsRaw
-      : "off";
-  const slotTargets = {
-    spell: Number(el.qtySpell.value) || 0,
-    equip: Number(el.qtyEquip.value) || 0,
-    trap: Number(el.qtyTrap.value) || 0,
-  };
-  const entry: SavedSeedEntry = {
-    id: crypto.randomUUID(),
-    saved_at: new Date().toISOString(),
-    seed: deck.seed,
-    label: autoSeedLabel({
-      seed: deck.seed,
-      options: {
-        archetypeIds: archIds,
-        targetTier: tier,
-        godsMode,
-        monsterTipo: el.monsterTipo.value.trim() || null,
-        monsterAtributo: el.monsterAttr.value.trim() || null,
-        slotTargets,
-        bannedSlugs: bannedSlugsForCurrentConfig(),
-      },
-    }),
-    options: {
-      archetypeIds: archIds,
-      targetTier: tier === 3 || tier === 4 || tier === 5 ? tier : deck.target_tier as SelectableTier,
-      godsMode: deck.gods_mode || godsMode,
-      monsterTipo: deck.monster_tipo || el.monsterTipo.value.trim() || null,
-      monsterAtributo:
-        deck.monster_atributo || el.monsterAttr.value.trim() || null,
-      slotTargets,
-      bannedSlugs: [...bannedSlugsForCurrentConfig()],
-    },
-    result: {
-      total: snap?.total ?? deck.total,
-      entries: (snap?.entries ?? deck.entries).map((e) => ({
-        slug: e.slug,
-        copies: e.copies,
-      })),
-      composition: { ...(snap?.composition ?? deck.composition) },
-      total_deck_power: snap?.total_deck_power ?? deck.total_deck_power,
-      average_power_tier: snap?.average_power_tier ?? deck.average_power_tier,
-      warnings: [...deck.warnings],
-      tags_used: [...deck.tags_used],
-    },
-  };
 
-  el.btnSaveSeed.disabled = true;
-  el.seedsStatus.textContent = "A guardar…";
-  if (backendAvailable) {
-    try {
-      const res = await fetch("/api/saved-seeds", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(entry),
-      });
-      const json = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        seeds?: SavedSeedsFile;
-      };
-      if (res.ok && json.ok) {
-        if (json.seeds?.seeds) state.savedSeeds = json.seeds.seeds;
-        else state.savedSeeds.unshift(entry);
-        setSeedsPanelOpen(true);
-        renderSavedSeeds();
-        el.seedsStatus.textContent = "Seed guardada.";
-        syncSaveSeedButton();
-        return;
-      }
-      el.seedsStatus.textContent = `Falha: ${json.error || res.status}`;
-      syncSaveSeedButton();
-      return;
-    } catch {
-      /* fall through para localStorage */
-    }
-  }
-  state.savedSeeds.unshift(entry);
-  lsSet(LS_SAVED_SEEDS, {
-    updated_at: new Date().toISOString(),
-    seeds: state.savedSeeds,
-  });
-  setSeedsPanelOpen(true);
-  renderSavedSeeds();
-  el.seedsStatus.textContent = "Seed guardada (neste navegador).";
-  syncSaveSeedButton();
-}
 
-async function deleteSavedSeed(id: string): Promise<void> {
-  el.seedsStatus.textContent = "A apagar…";
-  if (backendAvailable) {
-    try {
-      const res = await fetch(`/api/saved-seeds?id=${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      });
-      const json = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        seeds?: SavedSeedsFile;
-      };
-      if (res.ok && json.ok) {
-        state.savedSeeds =
-          json.seeds?.seeds || state.savedSeeds.filter((s) => s.id !== id);
-        renderSavedSeeds();
-        return;
-      }
-      el.seedsStatus.textContent = `Falha: ${json.error || res.status}`;
-      return;
-    } catch {
-      /* fall through para localStorage */
-    }
-  }
-  state.savedSeeds = state.savedSeeds.filter((s) => s.id !== id);
-  lsSet(LS_SAVED_SEEDS, {
-    updated_at: new Date().toISOString(),
-    seeds: state.savedSeeds,
-  });
-  renderSavedSeeds();
-}
-
-function loadSavedSeed(entry: SavedSeedEntry): void {
-  const o = entry.options;
-  setArchetypeSelection(normalizeSeedArchetypeIds(o));
-  if (o.monsterTipo != null) el.monsterTipo.value = o.monsterTipo;
-  if (o.monsterAtributo != null) el.monsterAttr.value = o.monsterAtributo;
-  el.tier.value = String(o.targetTier);
-  el.godsMode.value = o.godsMode;
-  el.qtySpell.value = String(o.slotTargets.spell);
-  el.qtyEquip.value = String(o.slotTargets.equip);
-  el.qtyTrap.value = String(o.slotTargets.trap);
-
-  state.loadBanOverride = [...(o.bannedSlugs || [])];
-  try {
-    runGenerate(entry.seed);
-  } finally {
-    state.loadBanOverride = null;
-  }
-  persistUi();
-  el.seedsStatus.textContent = `Carregada seed ${entry.seed}.`;
-  switchTab("create");
-}
 
 function escapeHtml(s: string): string {
   return s
@@ -1426,8 +1330,12 @@ type SavedUi = {
   /** @deprecated */
   archetype?: string;
   archetypeIds: string[];
-  monsterTipo: string;
-  monsterAttr: string;
+  /** @deprecated */
+  monsterTipo?: string;
+  /** @deprecated */
+  monsterAttr?: string;
+  monsterTipos: string[];
+  monsterAttrs: string[];
   tier: string;
   godsMode: string;
   includeSpells: boolean;
@@ -1456,8 +1364,8 @@ function collectUi(): SavedUi {
     tab: activeTab(),
     scrollY: window.scrollY || 0,
     archetypeIds: getSelectedArchetypeIds(),
-    monsterTipo: el.monsterTipo.value,
-    monsterAttr: el.monsterAttr.value,
+    monsterTipos: getSelectedTipos(),
+    monsterAttrs: getSelectedAttrs(),
     tier: el.tier.value,
     godsMode: el.godsMode.value,
     includeSpells: Number(el.qtySpell.value) > 0,
@@ -1524,6 +1432,13 @@ function openModal(slug: string): void {
     c.desc_pt ||
     c.desc_en ||
     "Sem texto de efeito no catálogo (vanilla ou sem desc_*).";
+  const manual = c.desc_pt
+    ? state.effectTiers[effectTextKey(c.desc_pt)] ?? null
+    : null;
+  const deckPow = cardDeckPower(c, manual);
+  const body = deckBodyWeight(c);
+  const effW = deckEffectWeight(c, manual);
+  const rarW = deckRarityWeight(c.raridade);
 
   const tags = (c.effect_tags || [])
     .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
@@ -1532,10 +1447,10 @@ function openModal(slug: string): void {
   const facts: Array<{ k: string; v: string; html?: boolean }> = [
     { k: "Raridade", v: `${c.raridade} — ${rarityName}` },
     { k: "Power Tier", v: String(c.power_tier ?? "—") },
-    { k: "Poder (deck)", v: String(c.card_power ?? "—") },
+    { k: "Poder (deck)", v: String(deckPow) },
     {
       k: "Pesos",
-      v: `efeito ${c.effect_weight ?? "—"} · raridade ${c.rarity_weight ?? "—"} · corpo ${c.body_weight ?? "—"}`,
+      v: `raridade ${rarW} · efeito ${effW} · corpo ${body}`,
     },
     { k: "Tipo de carta", v: c.card_type },
     { k: "Raça", v: c.tipo || "—" },
@@ -1550,6 +1465,21 @@ function openModal(slug: string): void {
     html: true,
   });
 
+  let tierControls = "";
+  if (c.has_effect && c.desc_pt) {
+    const key = effectTextKey(c.desc_pt);
+    const cur = state.effectTiers[key];
+    tierControls = `
+      <div class="modal-effect-tier" data-effect-key="${escapeHtml(key)}">
+        <p class="modal-effect-tier-label">Tier do efeito</p>
+        <div class="tier-btns" role="group" aria-label="Tier do efeito">
+          <button type="button" class="tier-btn${cur === 3 ? " is-on" : ""}" data-tier="3">T3</button>
+          <button type="button" class="tier-btn${cur === 4 ? " is-on" : ""}" data-tier="4">T4</button>
+          <button type="button" class="tier-btn${cur === 5 ? " is-on" : ""}" data-tier="5">T5</button>
+        </div>
+      </div>`;
+  }
+
   el.modalBody.innerHTML = `
     <h2 id="modal-title">${escapeHtml(c.nome_pt || c.nome)}</h2>
     <p class="slug">${escapeHtml(c.nome)} · <code>${escapeHtml(c.slug)}</code></p>
@@ -1562,8 +1492,50 @@ function openModal(slug: string): void {
       )
       .join("")}
     </dl>
+    ${tierControls}
     <p class="effect${c.has_effect ? "" : " empty"}">${escapeHtml(effect)}</p>
   `;
+
+  const tierBox = el.modalBody.querySelector(".modal-effect-tier");
+  if (tierBox) {
+    tierBox.querySelectorAll(".tier-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tier = Number((btn as HTMLElement).dataset.tier) as 3 | 4 | 5;
+        const key = (tierBox as HTMLElement).dataset.effectKey || "";
+        if (!key || (tier !== 3 && tier !== 4 && tier !== 5)) return;
+        state.effectTiers[key] = tier;
+        persistUi();
+        void persistEffectTiersQuiet();
+        if (state.editableDeck) {
+          applyEditableToDisplay();
+          renderDeckMeta();
+        }
+        renderEffects();
+        openModal(slug);
+        showToast(`Efeito classificado como T${tier}.`, "ok");
+      });
+    });
+  }
+}
+
+async function persistEffectTiersQuiet(): Promise<void> {
+  const body: EffectTiersFile = {
+    updated_at: new Date().toISOString(),
+    tiers: { ...state.effectTiers },
+  };
+  if (backendAvailable) {
+    try {
+      await fetch("/api/effect-tiers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      return;
+    } catch {
+      /* fall through */
+    }
+  }
+  lsSet(LS_EFFECT_TIERS, body);
 }
 
 function closeModal(): void {
@@ -1616,15 +1588,13 @@ function renderDeck(): void {
     el.deckGrid.classList.remove("deck-board--animate");
     el.warnings.textContent = "";
     el.genMeta.textContent =
-      "Em Por tipo, escolhe raça e/ou atributo; depois gera o deck.";
-    syncSaveSeedButton();
+      "Escolhe arquetípico e/ou tipo/atributo; depois gera o deck.";
     syncDeckActionButtons();
     return;
   }
 
   renderDeckMeta();
   renderDeckGrid(true);
-  syncSaveSeedButton();
   syncDeckActionButtons();
 }
 
@@ -1883,6 +1853,7 @@ async function saveEffectTiers(): Promise<void> {
       };
       if (res.ok && json.ok) {
         el.effectsStatus.textContent = `Guardado (${json.count} efeitos). Volta a gerar decks para aplicar.`;
+        showToast("Tiers de efeito guardados.", "ok");
         return;
       }
       el.effectsStatus.textContent = `Falha: ${json.error || res.status}`;
@@ -1894,6 +1865,7 @@ async function saveEffectTiers(): Promise<void> {
   lsSet(LS_EFFECT_TIERS, body);
   const count = Object.keys(body.tiers).length;
   el.effectsStatus.textContent = `Guardado neste navegador (${count} efeitos). Volta a gerar decks para aplicar.`;
+  showToast("Tiers de efeito guardados.", "ok");
 }
 
 function runGenerate(seed?: number): void {
@@ -1908,12 +1880,12 @@ function runGenerate(seed?: number): void {
     return;
   }
   const archIds = getSelectedArchetypeIds();
-  const isPorTipo = isPorTipoMode();
-  const monsterTipo = el.monsterTipo.value.trim();
-  const monsterAtributo = el.monsterAttr.value.trim();
-  if (isPorTipo && !monsterTipo && !monsterAtributo) {
+  const monsterTipos = getSelectedTipos();
+  const monsterAtributos = getSelectedAttrs();
+  if (isLivreMode() && !monsterTipos.length && !monsterAtributos.length) {
     el.genMeta.textContent =
-      "Por tipo: escolhe raça e/ou atributo (ex. Aqua, Water).";
+      "Sem arquetípico: escolhe raça e/ou atributo (ex. Dragon, Water).";
+    showToast("Escolhe tipo e/ou atributo.", "err");
     return;
   }
   const godsRaw = el.godsMode.value;
@@ -1930,8 +1902,8 @@ function runGenerate(seed?: number): void {
     seed: seed ?? freshSeed(),
     npcCalibration: state.npcCalibration,
     effectTiers: state.effectTiers,
-    monsterTipo: isPorTipo ? monsterTipo || null : null,
-    monsterAtributo: isPorTipo ? monsterAtributo || null : null,
+    monsterTipos,
+    monsterAtributos,
     includeSpells: Number(el.qtySpell.value) > 0,
     slotTargets: {
       spell: Number(el.qtySpell.value) || 0,
@@ -1944,6 +1916,9 @@ function runGenerate(seed?: number): void {
   state.lastSeed = result.seed;
   syncEditableFromResult(result);
   renderDeck();
+  if (result.total > 0) {
+    showToast(`Deck gerado · seed ${result.seed}`, "ok");
+  }
 }
 
 const NON_RACE = new Set([
@@ -1953,6 +1928,9 @@ const NON_RACE = new Set([
   "equip",
   "field",
   "token",
+  "divine-beast",
+  "divine beast",
+  "divinebeast",
 ]);
 
 const NON_ATTR = new Set([
@@ -1966,29 +1944,55 @@ const NON_ATTR = new Set([
   "divine beast",
 ]);
 
-function fillMonsterTipos(): void {
+function isDivineRaceLabel(t: string): boolean {
+  const n = t.toLowerCase().replace(/[_-]+/g, " ");
+  return n.includes("divine");
+}
+
+function syncFilterSummaries(): void {
+  const tipos = getSelectedTipos();
+  const attrs = getSelectedAttrs();
+  el.tiposSummary.textContent = tipos.length ? tipos.join(", ") : "qualquer";
+  el.attrsSummary.textContent = attrs.length ? attrs.join(", ") : "qualquer";
+}
+
+function renderCheckMenu(
+  mount: HTMLElement,
+  values: string[],
+  selected: Set<string>,
+  onChange: () => void,
+): void {
+  mount.innerHTML = "";
+  for (const v of values) {
+    const label = document.createElement("label");
+    label.className = "menu-check";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = v;
+    input.checked = selected.has(v);
+    input.addEventListener("change", () => {
+      if (input.checked) selected.add(v);
+      else selected.delete(v);
+      onChange();
+    });
+    const span = document.createElement("span");
+    span.textContent = v;
+    label.append(input, span);
+    mount.appendChild(label);
+  }
+}
+
+function renderTipoAttrMenus(): void {
   const races = [
     ...new Set(
       state.cards
         .filter((c) => c.card_type === "Monster")
         .map((c) => (c.tipo || "").trim())
-        .filter((t) => t && !NON_RACE.has(t.toLowerCase())),
+        .filter((t) => t && !NON_RACE.has(t.toLowerCase()) && !isDivineRaceLabel(t)),
     ),
   ].sort((a, b) => a.localeCompare(b));
-  const keep = el.monsterTipo.value;
-  el.monsterTipo.innerHTML =
-    `<option value="">— raça (opcional) —</option>` +
-    races
-      .map(
-        (t) =>
-          `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`,
-      )
-      .join("");
-  if (keep && races.includes(keep)) el.monsterTipo.value = keep;
-}
 
-function fillMonsterAttrs(): void {
-  const attrs = [
+  const attrsRaw = [
     ...new Set(
       state.cards
         .filter((c) => c.card_type === "Monster")
@@ -2000,39 +2004,52 @@ function fillMonsterAttrs(): void {
         }),
     ),
   ].sort((a, b) => a.localeCompare(b));
-  // Canonicalize display: prefer Title case unique by norm
   const seen = new Set<string>();
-  const unique: string[] = [];
-  for (const a of attrs) {
+  const attrs: string[] = [];
+  for (const a of attrsRaw) {
     const n = a.toLowerCase();
     if (seen.has(n)) continue;
     seen.add(n);
-    unique.push(a);
+    attrs.push(a);
   }
-  const keep = el.monsterAttr.value;
-  el.monsterAttr.innerHTML =
-    `<option value="">— atributo (opcional) —</option>` +
-    unique
-      .map(
-        (t) =>
-          `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`,
-      )
-      .join("");
-  if (keep && unique.some((u) => u.toLowerCase() === keep.toLowerCase())) {
-    el.monsterAttr.value =
-      unique.find((u) => u.toLowerCase() === keep.toLowerCase()) || keep;
+
+  // drop orphan selections
+  for (const t of [...state.selectedTipos]) {
+    if (!races.includes(t)) state.selectedTipos.delete(t);
   }
+  for (const a of [...state.selectedAttrs]) {
+    if (!attrs.some((u) => u.toLowerCase() === a.toLowerCase())) {
+      state.selectedAttrs.delete(a);
+    }
+  }
+
+  renderCheckMenu(el.tiposOptions, races, state.selectedTipos, () => {
+    syncFilterSummaries();
+    persistUi();
+  });
+  renderCheckMenu(el.attrsOptions, attrs, state.selectedAttrs, () => {
+    syncFilterSummaries();
+    persistUi();
+  });
+  syncFilterSummaries();
 }
 
-function syncTipoVisibility(): void {
-  const show = isPorTipoMode();
-  el.fieldMonsterTipo.hidden = !show;
-  el.monsterTipo.disabled = !show;
-  el.fieldMonsterAttr.hidden = !show;
-  el.monsterAttr.disabled = !show;
-  if (!show) {
-    el.monsterTipo.value = "";
-    el.monsterAttr.value = "";
+function fillMonsterTipos(): void {
+  renderTipoAttrMenus();
+}
+
+function fillMonsterAttrs(): void {
+  renderTipoAttrMenus();
+}
+
+function setMenuOpen(kind: "tipos" | "attrs", open: boolean): void {
+  const panel = kind === "tipos" ? el.tiposPanel : el.attrsPanel;
+  const btn = kind === "tipos" ? el.btnTiposMenu : el.btnAttrsMenu;
+  panel.hidden = !open;
+  btn.setAttribute("aria-expanded", String(open));
+  if (open) {
+    const other = kind === "tipos" ? "attrs" : "tipos";
+    setMenuOpen(other, false);
   }
 }
 
@@ -2065,7 +2082,6 @@ function renderArchetypeChips(): void {
         }
       }
       renderArchetypeChips();
-      syncTipoVisibility();
       persistUi();
     });
     el.archetypeChips.appendChild(btn);
@@ -2078,7 +2094,82 @@ function fillArchetypes(): void {
     state.selectedArchetypes.add("livre");
   }
   renderArchetypeChips();
-  syncTipoVisibility();
+}
+
+function seedEntryToDeck(sEntry: SavedSeedEntry): SavedDeckEntry {
+  return {
+    id: sEntry.id,
+    saved_at: sEntry.saved_at,
+    label: sEntry.label || `Seed ${sEntry.seed}`,
+    entries: sEntry.result.entries,
+    composition: sEntry.result.composition,
+    total: sEntry.result.total,
+    total_deck_power: sEntry.result.total_deck_power,
+    average_power_tier: sEntry.result.average_power_tier,
+    seed: sEntry.seed,
+    options: sEntry.options,
+    warnings: sEntry.result.warnings,
+    tags_used: sEntry.result.tags_used,
+    meta: {
+      archetype_ids: normalizeSeedArchetypeIds(sEntry.options),
+      target_tier: sEntry.options.targetTier,
+      gods_mode: sEntry.options.godsMode,
+      monster_tipos: sEntry.options.monsterTipos ||
+        (sEntry.options.monsterTipo ? [sEntry.options.monsterTipo] : []),
+      monster_atributos: sEntry.options.monsterAtributos ||
+        (sEntry.options.monsterAtributo ? [sEntry.options.monsterAtributo] : []),
+      seed: sEntry.seed,
+      slot_targets: sEntry.options.slotTargets,
+      banned_slugs: sEntry.options.bannedSlugs,
+    },
+  };
+}
+
+async function migrateSeedsIntoDecks(): Promise<void> {
+  let seeds: SavedSeedEntry[] = [];
+  if (backendAvailable) {
+    try {
+      const res = await fetch("/api/saved-seeds");
+      if (res.ok) {
+        const json = (await res.json()) as SavedSeedsFile;
+        seeds = Array.isArray(json.seeds) ? json.seeds : [];
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  if (!seeds.length) {
+    const local = lsGet<SavedSeedsFile>(LS_SAVED_SEEDS, {
+      updated_at: null,
+      seeds: [],
+    });
+    seeds = Array.isArray(local.seeds) ? local.seeds : [];
+  }
+  if (!seeds.length) return;
+
+  await fetchSavedDecks();
+  if (state.savedDecks.length > 0) return;
+
+  const migrated = seeds.map(seedEntryToDeck);
+  state.savedDecks = migrated;
+  lsSet(LS_SAVED_DECKS, {
+    updated_at: new Date().toISOString(),
+    decks: state.savedDecks,
+  });
+  if (backendAvailable) {
+    for (const d of migrated) {
+      try {
+        await fetch("/api/saved-decks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(d),
+        });
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+  showToast(`Migradas ${migrated.length} seed(s) para Decks salvos.`, "info");
 }
 
 async function boot(): Promise<void> {
@@ -2165,8 +2256,19 @@ async function boot(): Promise<void> {
         ? [saved.archetype]
         : ["livre"];
     setArchetypeSelection(restoredIds);
-    if (saved.monsterTipo) el.monsterTipo.value = saved.monsterTipo;
-    if (saved.monsterAttr) el.monsterAttr.value = saved.monsterAttr;
+    const tipos =
+      saved.monsterTipos?.length
+        ? saved.monsterTipos
+        : saved.monsterTipo
+          ? [saved.monsterTipo]
+          : [];
+    const attrs =
+      saved.monsterAttrs?.length
+        ? saved.monsterAttrs
+        : saved.monsterAttr
+          ? [saved.monsterAttr]
+          : [];
+    setSelectedFilters(tipos, attrs);
     if (saved.tier) el.tier.value = saved.tier;
     if (saved.godsMode) el.godsMode.value = saved.godsMode;
     if (typeof saved.qtySpell === "number") el.qtySpell.value = String(saved.qtySpell);
@@ -2186,8 +2288,6 @@ async function boot(): Promise<void> {
     if (saved.effectTiers && typeof saved.effectTiers === "object") {
       state.effectTiers = { ...state.effectTiers, ...saved.effectTiers };
     }
-  } else {
-    syncTipoVisibility();
   }
 
   buildEffectRows();
@@ -2227,8 +2327,20 @@ async function boot(): Promise<void> {
   el.tabCreate.addEventListener("click", () => switchTab("create"));
   el.tabCatalog.addEventListener("click", () => switchTab("catalog"));
   el.tabEffects.addEventListener("click", () => switchTab("effects"));
-  el.monsterTipo.addEventListener("change", () => persistUi());
-  el.monsterAttr.addEventListener("change", () => persistUi());
+  el.btnTiposMenu.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    setMenuOpen("tipos", el.tiposPanel.hidden);
+  });
+  el.btnAttrsMenu.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    setMenuOpen("attrs", el.attrsPanel.hidden);
+  });
+  document.addEventListener("click", (ev) => {
+    const t = ev.target;
+    if (!(t instanceof Element)) return;
+    if (!t.closest("#field-monster-tipo")) setMenuOpen("tipos", false);
+    if (!t.closest("#field-monster-attr")) setMenuOpen("attrs", false);
+  });
   el.tier.addEventListener("change", () => persistUi());
   el.godsMode.addEventListener("change", () => persistUi());
   el.qtySpell.addEventListener("change", () => persistUi());
@@ -2238,15 +2350,6 @@ async function boot(): Promise<void> {
     runGenerate(freshSeed());
     persistUi();
   });
-  el.btnSaveSeed.addEventListener("click", () => {
-    void saveCurrentSeed();
-  });
-  el.btnSavedSeeds.addEventListener("click", () => {
-    const open = Boolean(el.seedsPanel.hidden);
-    setSeedsPanelOpen(open);
-    if (open) void fetchSavedSeeds();
-  });
-  el.btnCloseSeeds.addEventListener("click", () => setSeedsPanelOpen(false));
   el.btnSaveDeck.addEventListener("click", () => {
     void saveCurrentDeck();
   });
@@ -2296,19 +2399,18 @@ async function boot(): Promise<void> {
       closeModal();
       return;
     }
-    if (!el.seedsPanel.hidden) setSeedsPanelOpen(false);
+    setMenuOpen("tipos", false);
+    setMenuOpen("attrs", false);
     if (!el.decksPanel.hidden) setDecksPanelOpen(false);
     if (!el.pickerPanel.hidden) setPickerPanelOpen(false);
     if (state.qtyPopoverSlug) closeQtyPopover();
   });
 
-  void fetchSavedSeeds();
-  void fetchSavedDecks();
+  void migrateSeedsIntoDecks().then(() => fetchSavedDecks());
   ensureSidePanelBackdrop();
   window
     .matchMedia("(max-width: 720px)")
     .addEventListener("change", syncSidePanelBackdrop);
-  syncSaveSeedButton();
   syncDeckActionButtons();
 
   document.addEventListener("click", (ev) => {

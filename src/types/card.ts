@@ -62,7 +62,7 @@ export interface Card {
   rarity_weight?: number;
   body_weight?: number;
   power_tier?: PowerTier;
-  /** Poder para soma do deck: raridade(1–4) + efeito(0|3–5) */
+  /** Poder para soma do deck: raridade(1–4) + efeito(0|1–3) + corpo(0|1–7) */
   card_power?: number;
   effect_tier_manual?: PowerTier;
 }
@@ -193,23 +193,30 @@ export interface GenerationBansFile {
   bans: Record<string, string[]>;
 }
 
-/** Snapshot de uma geração guardada (seed + inputs + resultado). */
+/** Opções de geração embutidas num deck salvo (seed inteligente). */
+export interface SavedDeckOptions {
+  /** @deprecated use archetypeIds */
+  archetypeId?: string;
+  archetypeIds?: string[];
+  targetTier: SelectableTier;
+  godsMode: GodsMode;
+  /** @deprecated use monsterTipos */
+  monsterTipo?: string | null;
+  /** @deprecated use monsterAtributos */
+  monsterAtributo?: string | null;
+  monsterTipos?: string[];
+  monsterAtributos?: string[];
+  slotTargets: { spell: number; equip: number; trap: number };
+  bannedSlugs: string[];
+}
+
+/** Snapshot legado de seed (migrado para SavedDeckEntry). */
 export interface SavedSeedEntry {
   id: string;
   saved_at: string;
   seed: number;
   label?: string;
-  options: {
-    /** @deprecated use archetypeIds */
-    archetypeId?: string;
-    archetypeIds?: string[];
-    targetTier: SelectableTier;
-    godsMode: GodsMode;
-    monsterTipo: string | null;
-    monsterAtributo: string | null;
-    slotTargets: { spell: number; equip: number; trap: number };
-    bannedSlugs: string[];
-  };
+  options: SavedDeckOptions;
   result: {
     total: number;
     entries: DeckEntry[];
@@ -233,13 +240,19 @@ export interface SavedDeckMeta {
   archetype_ids?: string[];
   target_tier?: SelectableTier;
   gods_mode?: GodsMode;
+  /** @deprecated use monster_tipos */
   monster_tipo?: string | null;
+  /** @deprecated use monster_atributos */
   monster_atributo?: string | null;
+  monster_tipos?: string[];
+  monster_atributos?: string[];
   seed?: number;
   include_spells?: boolean;
+  slot_targets?: { spell: number; equip: number; trap: number };
+  banned_slugs?: string[];
 }
 
-/** Deck editado manualmente (lista exacta de cartas + quantidades). */
+/** Deck salvo: lista exacta + seed + opções de geração. */
 export interface SavedDeckEntry {
   id: string;
   saved_at: string;
@@ -249,7 +262,12 @@ export interface SavedDeckEntry {
   total: number;
   total_deck_power: number;
   average_power_tier: number;
+  /** Seed determinística da geração (se veio de generate). */
+  seed?: number;
+  options?: SavedDeckOptions;
   meta?: SavedDeckMeta;
+  warnings?: string[];
+  tags_used?: string[];
 }
 
 export interface SavedDecksFile {
@@ -265,14 +283,18 @@ export interface DeckResult {
   entries: DeckEntry[];
   composition: DeckComposition;
   average_power_tier: number;
-  /** Soma raridade+efeito em todas as cópias */
+  /** Soma raridade+efeito+corpo em todas as cópias */
   total_deck_power: number;
   tags_used: string[];
   warnings: string[];
   seed: number;
   /** Raça fixa no modo Por tipo (ex. Dragon) */
   libre_axis?: string;
+  /** @deprecated use monster_tipos */
   monster_tipo?: string;
+  /** @deprecated use monster_atributos */
   monster_atributo?: string;
+  monster_tipos?: string[];
+  monster_atributos?: string[];
   include_spells?: boolean;
 }

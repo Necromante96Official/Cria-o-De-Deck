@@ -40,7 +40,7 @@ import {
 export interface GenerateDeckOptions {
   cards: Card[];
   archetypes: ArchetypeIndex;
-  /** Um ou mais arquétipos; use ["livre"] para Por tipo. */
+  /** Um ou mais arquétipos; use ["livre"] sem tema arquetípico. */
   archetypeIds: string[];
   targetTier: SelectableTier;
   godsMode?: GodsMode;
@@ -49,10 +49,14 @@ export interface GenerateDeckOptions {
   npcCalibration?: NpcCalibration | null;
   /** Tiers manuais de efeito (chave = effectTextKey) */
   effectTiers?: Record<string, 3 | 4 | 5> | null;
-  /** Modo Por tipo: raça obrigatória 100% (ex. "Dragon") */
+  /** @deprecated use monsterTipos */
   monsterTipo?: string | null;
-  /** Modo Por atributo: WATER/FIRE/… (nunca Divine) */
+  /** @deprecated use monsterAtributos */
   monsterAtributo?: string | null;
+  /** Raças (multi); vazio = qualquer (exceto Deuses/Divine-Beast) */
+  monsterTipos?: string[] | null;
+  /** Atributos (multi); vazio = qualquer (exceto Divine) */
+  monsterAtributos?: string[] | null;
   /** Se false, força 0 magias */
   includeSpells?: boolean;
   /** Quotas exactas (Magia/Equip/Trap 0–15). Se omitido, Auto. */
@@ -62,6 +66,57 @@ export interface GenerateDeckOptions {
 }
 
 const GOD_SET = new Set<string>(GOD_SLUGS);
+
+function isGodOrDivineMonster(c: Card): boolean {
+  if (GOD_SET.has(c.slug)) return true;
+  const tipo = normTipo(c.tipo);
+  const attr = normTipo(c.atributo);
+  if (tipo.includes("divine")) return true;
+  if (attr.includes("divine")) return true;
+  return false;
+}
+
+function resolveFilterList(
+  multi: string[] | null | undefined,
+  singular: string | null | undefined,
+): string[] {
+  const fromMulti = (multi || [])
+    .map((s) => String(s).trim())
+    .filter(Boolean)
+    .filter((s) => !normTipo(s).includes("divine"));
+  if (fromMulti.length) {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const s of fromMulti) {
+      const k = normTipo(s);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(s);
+    }
+    return out;
+  }
+  const one = singular ? String(singular).trim() : "";
+  if (one && !normTipo(one).includes("divine")) return [one];
+  return [];
+}
+
+function matchesTipoAttrFilters(
+  c: Card,
+  tipos: string[],
+  attrs: string[],
+): boolean {
+  if (c.card_type !== "Monster") return true;
+  if (isGodOrDivineMonster(c)) return false;
+  if (tipos.length) {
+    const ct = normTipo(c.tipo);
+    if (!tipos.some((t) => normTipo(t) === ct)) return false;
+  }
+  if (attrs.length) {
+    const ca = normTipo(c.atributo);
+    if (!attrs.some((a) => normTipo(a) === ca)) return false;
+  }
+  return true;
+}
 
 const USEFUL_SUPPORT_TAGS = new Set([
   "board_wipe",
@@ -234,21 +289,16 @@ interface BuiltPool {
 
 function buildLivrePool(
   cards: Card[],
-  monsterTipo?: string | null,
-  monsterAtributo?: string | null,
+  monsterTipos: string[] = [],
+  monsterAtributos: string[] = [],
 ): BuiltPool {
   const core: Card[] = [];
   const support: Card[] = [];
   const fillerMonsters: Card[] = [];
-  const wantTipo = monsterTipo ? normTipo(monsterTipo) : null;
-  const wantAttr = monsterAtributo ? normTipo(monsterAtributo) : null;
   for (const c of cards) {
     if (c.card_type === "Field") continue;
     if (c.card_type === "Monster") {
-      if (wantTipo && normTipo(c.tipo) !== wantTipo) continue;
-      if (wantAttr && normTipo(c.atributo) !== wantAttr) continue;
-      // Divine só via Dos Deuses
-      if (normTipo(c.atributo).includes("divine")) continue;
+      if (!matchesTipoAttrFilters(c, monsterTipos, monsterAtributos)) continue;
       fillerMonsters.push(c);
     } else {
       support.push(c);
@@ -261,11 +311,13 @@ function buildPool(
   cards: Card[],
   arch: ArchetypeIndexEntry,
   allEntries: ArchetypeIndexEntry[],
-  monsterTipo?: string | null,
-  monsterAtributo?: string | null,
+  monsterTipos: string[] = [],
+  monsterAtributos: string[] = [],
   activeArchIds?: Set<string>,
 ): BuiltPool {
-  if (arch.livre) return buildLivrePool(cards, monsterTipo, monsterAtributo);
+  if (arch.livre) {
+    return buildLivrePool(cards, monsterTipos, monsterAtributos);
+  }
 
   const bySlug = new Map(cards.map((c) => [c.slug, c]));
   const coreSlugs = new Set(arch.slugs);
@@ -277,10 +329,14 @@ function buildPool(
   const support: Card[] = [];
   const fillerMonsters: Card[] = [];
   const noField = (c: Card) => c.card_type !== "Field";
+  const passFilters = (c: Card) =>
+    matchesTipoAttrFilters(c, monsterTipos, monsterAtributos);
 
   for (const slug of coreSlugs) {
     const c = bySlug.get(slug);
-    if (c && noField(c) && !otherArch.has(c.slug)) core.push(c);
+    if (c && noField(c) && !otherArch.has(c.slug) && passFilters(c)) {
+      core.push(c);
+    }
   }
 
   for (const slug of supportSlugs) {
@@ -288,6 +344,7 @@ function buildPool(
     if (!c || !noField(c) || coreSlugs.has(c.slug) || otherArch.has(c.slug)) {
       continue;
     }
+    if (c.card_type === "Monster" && !passFilters(c)) continue;
     support.push(c);
   }
 
@@ -300,6 +357,7 @@ function buildPool(
     }
 
     if (referencesCore(c, core) || mentionsArchetype(c, arch)) {
+      if (c.card_type === "Monster" && !passFilters(c)) continue;
       support.push(c);
       continue;
     }
@@ -316,7 +374,8 @@ function buildPool(
 
     if (
       c.card_type === "Monster" &&
-      synergy.has((c.tipo || "").toLowerCase())
+      synergy.has((c.tipo || "").toLowerCase()) &&
+      passFilters(c)
     ) {
       fillerMonsters.push(c);
     }
@@ -329,8 +388,8 @@ function buildMergedPool(
   cards: Card[],
   ids: string[],
   allEntries: ArchetypeIndexEntry[],
-  monsterTipo?: string | null,
-  monsterAtributo?: string | null,
+  monsterTipos: string[] = [],
+  monsterAtributos: string[] = [],
 ): BuiltPool {
   const active = new Set(ids);
   const coreMap = new Map<string, Card>();
@@ -345,8 +404,8 @@ function buildMergedPool(
       cards,
       arch,
       allEntries,
-      monsterTipo,
-      monsterAtributo,
+      monsterTipos,
+      monsterAtributos,
       active,
     );
     for (const c of pool.core) coreMap.set(c.slug, c);
@@ -962,22 +1021,22 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
     options.archetypes,
     options.archetypeIds,
   );
-  const monsterTipo =
-    isLivre && options.monsterTipo ? String(options.monsterTipo).trim() : null;
-  const monsterAtributoRaw =
-    isLivre && options.monsterAtributo
-      ? String(options.monsterAtributo).trim()
-      : null;
-  const monsterAtributo =
-    monsterAtributoRaw && !normTipo(monsterAtributoRaw).includes("divine")
-      ? monsterAtributoRaw
-      : null;
-  const typePure = Boolean(isLivre && monsterTipo);
-  const attrPure = Boolean(isLivre && monsterAtributo);
+  const monsterTipos = resolveFilterList(
+    options.monsterTipos,
+    options.monsterTipo,
+  );
+  const monsterAtributos = resolveFilterList(
+    options.monsterAtributos,
+    options.monsterAtributo,
+  );
+  const monsterTipo = monsterTipos[0] ?? null;
+  const monsterAtributo = monsterAtributos[0] ?? null;
+  const typePure = monsterTipos.length > 0;
+  const attrPure = monsterAtributos.length > 0;
   const themeTipo = monsterTipo;
   const themeAtributo = monsterAtributo;
 
-  if (isLivre && !monsterTipo && !monsterAtributo) {
+  if (isLivre && !typePure && !attrPure) {
     return {
       archetype_id: arch.id,
       target_tier: target,
@@ -989,7 +1048,7 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
       total_deck_power: 0,
       tags_used: [],
       warnings: [
-        "Por tipo: escolhe raça e/ou atributo (ex. Aqua, Water) antes de gerar.",
+        "Sem arquetípico: escolhe raça e/ou atributo (ex. Dragon, Water) antes de gerar.",
       ],
       seed,
       include_spells: includeSpells,
@@ -997,13 +1056,13 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
   }
 
   const pool = isLivre
-    ? buildLivrePool(options.cards, monsterTipo, monsterAtributo)
+    ? buildLivrePool(options.cards, monsterTipos, monsterAtributos)
     : buildMergedPool(
       options.cards,
       [...activeIds],
       options.archetypes.entries,
-      monsterTipo,
-      monsterAtributo,
+      monsterTipos,
+      monsterAtributos,
     );
   const { core, support, fillerMonsters } = pool;
   const coreSet = new Set(core.map((c) => c.slug));
@@ -1020,10 +1079,10 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
 
   if (typePure || attrPure) {
     const bits: string[] = [];
-    if (monsterTipo) bits.push(`raça ${monsterTipo}`);
-    if (monsterAtributo) bits.push(`attr ${monsterAtributo}`);
+    if (monsterTipos.length) bits.push(`raça ${monsterTipos.join("/")}`);
+    if (monsterAtributos.length) bits.push(`attr ${monsterAtributos.join("/")}`);
     warnings.push(
-      `Por tipo: 100% monstros (${bits.join(" + ")}) · equips coerentes.`,
+      `Filtro: 100% monstros (${bits.join(" + ")}) · equips coerentes · sem Deuses/Divine-Beast.`,
     );
   }
 
@@ -1122,13 +1181,12 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
   }
 
   function axisOk(card: Card): boolean {
-    if (!isLivre) return true;
     if (card.card_type !== "Monster" || GOD_SET.has(card.slug)) return true;
-    if (typePure && normTipo(card.tipo) !== normTipo(monsterTipo!)) return false;
-    if (attrPure && normTipo(card.atributo) !== normTipo(monsterAtributo!)) {
-      return false;
+    if (isGodOrDivineMonster(card) && !GOD_SET.has(card.slug)) return false;
+    if (typePure || attrPure) {
+      return matchesTipoAttrFilters(card, monsterTipos, monsterAtributos);
     }
-    if (typePure || attrPure) return true;
+    if (!isLivre) return true;
     if (!libreAxis) return true;
     const mons = deckList.filter(
       (c) => c.card_type === "Monster" && !GOD_SET.has(c.slug),
@@ -1835,6 +1893,8 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
     libre_axis: libreAxis || undefined,
     monster_tipo: monsterTipo || undefined,
     monster_atributo: monsterAtributo || undefined,
+    monster_tipos: monsterTipos.length ? monsterTipos : undefined,
+    monster_atributos: monsterAtributos.length ? monsterAtributos : undefined,
     include_spells: includeSpells,
   };
 }
