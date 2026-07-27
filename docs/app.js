@@ -1,6 +1,240 @@
 "use strict";
 (() => {
+  // src/lib/effect-analyzer.ts
+  function isRealEffectText(text) {
+    if (!text?.trim()) return false;
+    const t = text.replace(/\s+/g, " ").trim();
+    if (/^["“][^"”]+["”]\s*\+\s*["“][^"”]+["”](\s*\+\s*["“][^"”]+["”])*\.?$/i.test(t)) {
+      return false;
+    }
+    if (/efeito:/i.test(t)) return true;
+    if (/o nome deste|enquanto (esta|este|ele) (carta|card)|n[aã]o pode(m)? (ser|atacar|ativar)|[eé] (considerad[ao]|tratad[ao])|trata(-se)? como|seu nome se torna|o nome .* se torna/i.test(
+      t
+    )) {
+      return true;
+    }
+    if (/\b(destrua|destrói|elimine|remova|envie ao|descarte|invoque|negue|ganha \d+|aumenta.{0,20}\d+|cause \d+|role um dado|procure no deck|adicione .{0,20}(m[aã]o|deck))\b/i.test(
+      t
+    )) {
+      return true;
+    }
+    return false;
+  }
+  function cardHasRealEffect(card) {
+    return isRealEffectText(card.desc_pt) || isRealEffectText(card.desc_en);
+  }
+  var GOD_SLUGS = [
+    "obelisk_the_tormentor",
+    "slifer_the_sky_dragon",
+    "the_winged_dragon_of_ra"
+  ];
+  var EXODIA_PIECE_SLUGS = [
+    "exodia_the_forbidden_one",
+    "exodia_the_forbidden",
+    "left_arm_of_the_forbidden_one",
+    "right_arm_of_the_forbidden_one",
+    "left_leg_of_the_forbidden_one",
+    "right_leg_of_the_forbidden_one"
+  ];
+  function extractRequiresTags(text, slug) {
+    const tags = [];
+    const t = text;
+    const lower = t.toLowerCase();
+    if (slug && EXODIA_PIECE_SLUGS.includes(slug)) {
+      tags.push("requires_pack:exodia");
+    }
+    if (/forbidden one|exodia|pe[cç]a.*proibid/i.test(lower)) {
+      if (!tags.includes("requires_pack:exodia")) tags.push("requires_pack:exodia");
+    }
+    const named = [
+      { re: /harpie lady|lady harpie|elegante egoc|elegant egotist/i, key: "harpie_lady" },
+      { re: /harpie(?!\s*feather)/i, key: "harpie" },
+      { re: /red[- ]eyes|olhos? vermelh/i, key: "red_eyes" },
+      { re: /blue[- ]eyes|olhos? azu/i, key: "blue_eyes" },
+      { re: /dark magician girl/i, key: "dark_magician_girl" },
+      { re: /dark magician(?!\s*girl)|m[aá]gico negro/i, key: "dark_magician" },
+      { re: /black luster/i, key: "black_luster" },
+      { re: /kuriboh/i, key: "kuriboh" },
+      { re: /toon/i, key: "toon" }
+    ];
+    const dependencyContext = /traga|invoque|evoque|equip|apenas|only to|treat|considerad|transform|summon|search|from (your )?deck|do seu deck|harpie lady|in the name/i.test(
+      lower
+    );
+    for (const { re, key } of named) {
+      if (!re.test(t)) continue;
+      if (dependencyContext || key === "harpie_lady") {
+        tags.push(`requires_name:${key}`);
+      }
+    }
+    if (/lord of d|dragons? (you control|on your (side of the )?field)|seus monstros dragon|seus drag/i.test(
+      lower
+    )) {
+      tags.push("requires_tribe:dragon");
+    }
+    return tags;
+  }
+  var TYPE_KEYS = [
+    "dragon",
+    "warrior",
+    "spellcaster",
+    "fiend",
+    "zombie",
+    "machine",
+    "beast",
+    "beastwarrior",
+    "winged beast",
+    "insect",
+    "plant",
+    "aqua",
+    "fish",
+    "sea serpent",
+    "dinosaur",
+    "reptile",
+    "rock",
+    "pyro",
+    "thunder",
+    "fairy",
+    "divine-beast",
+    "divine beast"
+  ];
+  var ATTR_KEYS = [
+    "dark",
+    "light",
+    "earth",
+    "water",
+    "fire",
+    "wind"
+  ];
+  var TYPE_SET = new Set(TYPE_KEYS);
+  var ATTR_SET = new Set(ATTR_KEYS);
+  var TRIBAL_ALIASES = {
+    dinosaur: ["dino"]
+  };
+  var TRIBAL_KEYS = [...TYPE_KEYS, ...ATTR_KEYS];
+  function tribalWordPattern(key) {
+    const alts = [key, ...TRIBAL_ALIASES[key] || []].map(
+      (k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    );
+    return `(?:${alts.join("|")})`;
+  }
+  var OPP_SCOPE_RE = /oponente|opponent|opposing|their (field|monsters)|campo do (seu )?oponente|do oponente|your opponent/i;
+  function normalizeTribalKey(raw) {
+    return raw.toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/^dino$/, "dinosaur").replace(/^beast warrior$/, "beastwarrior").replace(/^divine beast$/, "divine-beast").replace(/^wingedbeast$/, "winged beast");
+  }
+  function isAttrKey(key) {
+    return ATTR_SET.has(normalizeTribalKey(key).replace(/_/g, " "));
+  }
+  function isTypeKey(key) {
+    const n = normalizeTribalKey(key).replace(/_/g, " ");
+    return TYPE_SET.has(n) || TYPE_SET.has(n.replace(/ /g, ""));
+  }
+  function pushEquipOrBuffTag(tags, kind, key) {
+    const n = normalizeTribalKey(key);
+    const slug = n.replace(/\s+/g, "_");
+    if (ATTR_SET.has(n)) {
+      tags.push(`${kind}_attr:${slug}`);
+    } else if (TYPE_SET.has(n) || TYPE_SET.has(n.replace(/ /g, ""))) {
+      tags.push(`${kind}_tipo:${slug}`);
+    }
+  }
+  function extractTribalAndEquipTags(text, slug) {
+    if (!text.trim() && !slug) return [];
+    const tags = [];
+    const lower = text.toLowerCase();
+    const oppOnly = OPP_SCOPE_RE.test(text);
+    if (slug === "dragon_capture_jar") {
+      tags.push("mass_tipo_wipe_opp:dragon");
+    }
+    if (slug === "burning_spear") {
+      tags.push("equip_only_attr:fire");
+    }
+    if (slug === "elfs_light") {
+      tags.push("buffs_tipo:fairy", "buffs_attr:light");
+    }
+    if (slug === "book_of_secret_arts") {
+      tags.push("equip_only_tipo:spellcaster");
+    }
+    let m;
+    const tipoEquippedPt = /(?:monstro\s+do\s+)?tipo\s+([a-z\- ]{3,24})\s+equipad/gi;
+    while ((m = tipoEquippedPt.exec(text)) !== null) {
+      pushEquipOrBuffTag(tags, "equip_only", m[1] || "");
+    }
+    const typeEquippedEn = /([a-z\- ]{3,24})-type\s+monster\s+equipped/gi;
+    while ((m = typeEquippedEn.exec(text)) !== null) {
+      pushEquipOrBuffTag(tags, "equip_only", m[1] || "");
+    }
+    const massRe = /(?:destr(?:ua|ói|oi|u[ií]|oy|oys)|elimina(?:r)?|remova|destroy|wipe|reduz(?:e|es)?(?: o poder)?)\s+(?:tod[oa]s?|all|every)?\s*(?:os\s+)?(?:monstros?\s+)?([a-z\- ]{3,20})(?:\s+monsters?)?/gi;
+    while ((m = massRe.exec(text)) !== null) {
+      const key = normalizeTribalKey(m[1] || "");
+      if (!TRIBAL_KEYS.includes(key)) continue;
+      const tribeSlug = key.replace(/\s+/g, "_");
+      if (oppOnly) tags.push(`mass_tipo_wipe_opp:${tribeSlug}`);
+      else tags.push(`mass_tipo_wipe_global:${tribeSlug}`);
+    }
+    for (const key of TRIBAL_KEYS) {
+      const pat = tribalWordPattern(key);
+      const re = new RegExp(
+        `(?:tod[oa]s?|all)\\s+(?:os\\s+)?(?:monstros?\\s+)?${pat}|(?:monstros?\\s+)?${pat}\\s+(?:monsters?\\s+)?(?:no|on|do)\\s+(?:campo|field)`,
+        "i"
+      );
+      if (!re.test(text)) continue;
+      if (!/(destr|elimina|remova|destroy|wipe|send.*grave|reduz)/i.test(text)) {
+        continue;
+      }
+      const tribeSlug = key.replace(/\s+/g, "_");
+      const tag = oppOnly ? `mass_tipo_wipe_opp:${tribeSlug}` : `mass_tipo_wipe_global:${tribeSlug}`;
+      if (!tags.includes(tag)) tags.push(tag);
+    }
+    const equipRe = /equip(?:e|ment)?\s+(?:apenas\s+a|only\s+to)\s+(?:um\s+|a\s+|an\s+)?(?:monstro\s+)?([a-z\- ]{3,24})/gi;
+    while ((m = equipRe.exec(text)) !== null) {
+      pushEquipOrBuffTag(tags, "equip_only", m[1] || "");
+    }
+    const equipOnlyPtEn = /(?:s[oó]\s+pode\s+ser\s+equipad[oa]|can\s+only\s+be\s+equipped\s+to)\s+(?:em\s+|to\s+)?(?:monstros?\s+|um\s+monstro\s+)?([a-z\- ]{3,24})/gi;
+    while ((m = equipOnlyPtEn.exec(text)) !== null) {
+      pushEquipOrBuffTag(tags, "equip_only", m[1] || "");
+    }
+    const equipadoEm = /equipad[oa]\s+(?:apenas\s+)?(?:em|a)\s+(?:um\s+)?(?:monstros?\s+)?([a-z\- ]{3,20})/gi;
+    while ((m = equipadoEm.exec(text)) !== null) {
+      pushEquipOrBuffTag(tags, "equip_only", m[1] || "");
+    }
+    const buffRe = /(?:aumenta|increase[sd]?|ganha|gains?)\s+(?:o\s+|the\s+)?(?:poder|atk|def|power)\s+(?:d[oe]s?\s+|of\s+)?(?:monstros?\s+|monsters?\s+)?([a-z\- /]{3,40})/gi;
+    while ((m = buffRe.exec(text)) !== null) {
+      const chunk = m[1] || "";
+      for (const key of TRIBAL_KEYS) {
+        if (new RegExp(`\\b${tribalWordPattern(key)}\\b`, "i").test(chunk)) {
+          pushEquipOrBuffTag(tags, "buffs", key);
+        }
+      }
+    }
+    if (/equip.*(?:warrior|guerreiro)|(?:warrior|guerreiro).*equip/i.test(lower)) {
+      if (!tags.some((t) => t.startsWith("equip_only_tipo:") || t.startsWith("equip_only:"))) {
+        if (/apenas|only|intended for|destinad/i.test(lower)) {
+          tags.push("equip_only_tipo:warrior");
+        }
+      }
+    }
+    for (const t of [...tags]) {
+      if (t.startsWith("equip_only_tipo:") || t.startsWith("equip_only_attr:")) {
+        const legacy = `equip_only:${t.split(":")[1]}`;
+        if (!tags.includes(legacy)) tags.push(legacy);
+      }
+    }
+    return tags;
+  }
+  function parseTaggedValue(tags, prefix) {
+    const out = [];
+    const p = `${prefix}:`;
+    for (const t of tags) {
+      if (t.startsWith(p)) out.push(t.slice(p.length));
+    }
+    return out;
+  }
+
   // src/lib/card-power.ts
+  function asEffectTier(t) {
+    if (t === 3 || t === 4 || t === 5) return t;
+    return null;
+  }
   function deckRarityWeight(raridade) {
     switch (raridade) {
       case "UR":
@@ -25,6 +259,46 @@
     if (atk >= 1001) return 2;
     return 1;
   }
+  function combatStats(card) {
+    const atk = Number.parseInt(card.atk || "0", 10) || 0;
+    const def = Number.parseInt(card.def || "0", 10) || 0;
+    return { atk, def, peak: Math.max(atk, def) };
+  }
+  function bodyQualifiesForCombatT5(card) {
+    if (card.card_type !== "Monster") return true;
+    const { atk, def, peak } = combatStats(card);
+    if (atk >= 2e3 || def >= 2e3) return true;
+    if (peak >= 2e3) return true;
+    return deckBodyWeight(card) >= 4;
+  }
+  var BODY_GATED_COMBAT_TAGS = [
+    "direct_attack",
+    "multi_attack",
+    "triple_attack",
+    "piercing_pressure",
+    "attack_boost_high",
+    "burn_direct",
+    "burn_recurring"
+  ];
+  function hasBodyGatedCombatEffect(card) {
+    const tags = card.effect_tags || [];
+    if (BODY_GATED_COMBAT_TAGS.some((t) => tags.includes(t))) return true;
+    const text = (card.desc_pt || "").toLowerCase();
+    if (!/efeito:/i.test(text)) return false;
+    return /ataque direto|ignora o monstro|ataca (o )?lp diretamente|dois ataques|tr[eê]s ataques|attack twice|attacks? (twice|three|3) times|dano perfurante|piercing|atravessa.*(defesa|defense)|ganha (1000|1500|2000|2500|3000)|aumenta.{0,30}(1000|1500|2000|2500|3000)|cause (1000|1500|2000) de dano|inflict (1000|1500|2000)/i.test(
+      text
+    );
+  }
+  function hasUnconditionalT5Signal(card) {
+    const tags = card.effect_tags || [];
+    if (tags.includes("win_condition") || tags.includes("virus_wipe") || tags.includes("divine_beast")) {
+      return true;
+    }
+    const text = (card.desc_pt || "").toLowerCase();
+    return /ganha o duelo|voc[eê] vence|crush card|este deus|obelisk|slifer|incluindo monstros imunes|destr[oó]i todos os monstros|remova do jogo todas as cartas monstro|destrua todas as cartas (spell|trap|magia|armadilha)/i.test(
+      text
+    );
+  }
   function normalizeEffectText(text) {
     return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
   }
@@ -36,17 +310,31 @@
     if (tier === 4) return 2;
     return 1;
   }
-  function deckEffectWeight(card, manualTier) {
-    if (!card.has_effect) return 0;
-    if (manualTier === 3 || manualTier === 4 || manualTier === 5) {
-      return effectTierToDeckWeight(manualTier);
+  function resolveCardEffectTier(card, manualTier) {
+    if (!cardHasRealEffect(card)) return null;
+    let base = asEffectTier(manualTier);
+    if (base == null) {
+      const w = card.effect_weight || 1;
+      if (w >= 5) base = 5;
+      else if (w >= 4) base = 4;
+      else if (w >= 3) base = 3;
+      else base = 3;
     }
-    const w = card.effect_weight || 1;
-    if (w >= 5) return 3;
-    if (w >= 4) return 2;
-    if (w >= 3) return 1;
+    if (hasUnconditionalT5Signal(card)) {
+      return 5;
+    }
+    if (hasBodyGatedCombatEffect(card)) {
+      if (card.card_type !== "Monster") return 5;
+      return bodyQualifiesForCombatT5(card) ? 5 : 4;
+    }
+    return base;
+  }
+  function deckEffectWeight(card, manualTier) {
+    if (!cardHasRealEffect(card)) return 0;
     if (card.effect_tags?.includes("vanilla")) return 0;
-    return 1;
+    const tier = resolveCardEffectTier(card, manualTier);
+    if (tier == null) return 1;
+    return effectTierToDeckWeight(tier);
   }
   function cardDeckPower(card, manualEffectTier) {
     return deckRarityWeight(card.raridade) + deckEffectWeight(card, manualEffectTier) + deckBodyWeight(card);
@@ -66,9 +354,14 @@
     return sum;
   }
   function powerBandForTier(tier) {
-    if (tier === 3) return { min: 160, max: 240 };
-    if (tier === 4) return { min: 250, max: 330 };
-    return { min: 300, max: null };
+    if (tier === 3) return { min: 170, max: 250 };
+    if (tier === 4) return { min: 270, max: 350 };
+    return { min: 360, max: null };
+  }
+  function unitPowerFocusRange(tier) {
+    if (tier === 3) return { min: 3, max: 7 };
+    if (tier === 4) return { min: 7, max: 10 };
+    return { min: 9, max: null };
   }
   function powerInBand(total, band) {
     if (total < band.min) return false;
@@ -20628,214 +20921,6 @@
     writeFileSync(wb, filename);
   }
 
-  // src/lib/effect-analyzer.ts
-  var GOD_SLUGS = [
-    "obelisk_the_tormentor",
-    "slifer_the_sky_dragon",
-    "the_winged_dragon_of_ra"
-  ];
-  var EXODIA_PIECE_SLUGS = [
-    "exodia_the_forbidden_one",
-    "exodia_the_forbidden",
-    "left_arm_of_the_forbidden_one",
-    "right_arm_of_the_forbidden_one",
-    "left_leg_of_the_forbidden_one",
-    "right_leg_of_the_forbidden_one"
-  ];
-  function extractRequiresTags(text, slug) {
-    const tags = [];
-    const t = text;
-    const lower = t.toLowerCase();
-    if (slug && EXODIA_PIECE_SLUGS.includes(slug)) {
-      tags.push("requires_pack:exodia");
-    }
-    if (/forbidden one|exodia|pe[cç]a.*proibid/i.test(lower)) {
-      if (!tags.includes("requires_pack:exodia")) tags.push("requires_pack:exodia");
-    }
-    const named = [
-      { re: /harpie lady|lady harpie|elegante egoc|elegant egotist/i, key: "harpie_lady" },
-      { re: /harpie(?!\s*feather)/i, key: "harpie" },
-      { re: /red[- ]eyes|olhos? vermelh/i, key: "red_eyes" },
-      { re: /blue[- ]eyes|olhos? azu/i, key: "blue_eyes" },
-      { re: /dark magician girl/i, key: "dark_magician_girl" },
-      { re: /dark magician(?!\s*girl)|m[aá]gico negro/i, key: "dark_magician" },
-      { re: /black luster/i, key: "black_luster" },
-      { re: /kuriboh/i, key: "kuriboh" },
-      { re: /toon/i, key: "toon" }
-    ];
-    const dependencyContext = /traga|invoque|evoque|equip|apenas|only to|treat|considerad|transform|summon|search|from (your )?deck|do seu deck|harpie lady|in the name/i.test(
-      lower
-    );
-    for (const { re, key } of named) {
-      if (!re.test(t)) continue;
-      if (dependencyContext || key === "harpie_lady") {
-        tags.push(`requires_name:${key}`);
-      }
-    }
-    if (/lord of d|dragons? (you control|on your (side of the )?field)|seus monstros dragon|seus drag/i.test(
-      lower
-    )) {
-      tags.push("requires_tribe:dragon");
-    }
-    return tags;
-  }
-  var TYPE_KEYS = [
-    "dragon",
-    "warrior",
-    "spellcaster",
-    "fiend",
-    "zombie",
-    "machine",
-    "beast",
-    "beastwarrior",
-    "winged beast",
-    "insect",
-    "plant",
-    "aqua",
-    "fish",
-    "sea serpent",
-    "dinosaur",
-    "reptile",
-    "rock",
-    "pyro",
-    "thunder",
-    "fairy",
-    "divine-beast",
-    "divine beast"
-  ];
-  var ATTR_KEYS = [
-    "dark",
-    "light",
-    "earth",
-    "water",
-    "fire",
-    "wind"
-  ];
-  var TYPE_SET = new Set(TYPE_KEYS);
-  var ATTR_SET = new Set(ATTR_KEYS);
-  var TRIBAL_ALIASES = {
-    dinosaur: ["dino"]
-  };
-  var TRIBAL_KEYS = [...TYPE_KEYS, ...ATTR_KEYS];
-  function tribalWordPattern(key) {
-    const alts = [key, ...TRIBAL_ALIASES[key] || []].map(
-      (k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-    );
-    return `(?:${alts.join("|")})`;
-  }
-  var OPP_SCOPE_RE = /oponente|opponent|opposing|their (field|monsters)|campo do (seu )?oponente|do oponente|your opponent/i;
-  function normalizeTribalKey(raw) {
-    return raw.toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().replace(/^dino$/, "dinosaur").replace(/^beast warrior$/, "beastwarrior").replace(/^divine beast$/, "divine-beast").replace(/^wingedbeast$/, "winged beast");
-  }
-  function isAttrKey(key) {
-    return ATTR_SET.has(normalizeTribalKey(key).replace(/_/g, " "));
-  }
-  function isTypeKey(key) {
-    const n = normalizeTribalKey(key).replace(/_/g, " ");
-    return TYPE_SET.has(n) || TYPE_SET.has(n.replace(/ /g, ""));
-  }
-  function pushEquipOrBuffTag(tags, kind, key) {
-    const n = normalizeTribalKey(key);
-    const slug = n.replace(/\s+/g, "_");
-    if (ATTR_SET.has(n)) {
-      tags.push(`${kind}_attr:${slug}`);
-    } else if (TYPE_SET.has(n) || TYPE_SET.has(n.replace(/ /g, ""))) {
-      tags.push(`${kind}_tipo:${slug}`);
-    }
-  }
-  function extractTribalAndEquipTags(text, slug) {
-    if (!text.trim() && !slug) return [];
-    const tags = [];
-    const lower = text.toLowerCase();
-    const oppOnly = OPP_SCOPE_RE.test(text);
-    if (slug === "dragon_capture_jar") {
-      tags.push("mass_tipo_wipe_opp:dragon");
-    }
-    if (slug === "burning_spear") {
-      tags.push("equip_only_attr:fire");
-    }
-    if (slug === "elfs_light") {
-      tags.push("buffs_tipo:fairy", "buffs_attr:light");
-    }
-    if (slug === "book_of_secret_arts") {
-      tags.push("equip_only_tipo:spellcaster");
-    }
-    let m;
-    const tipoEquippedPt = /(?:monstro\s+do\s+)?tipo\s+([a-z\- ]{3,24})\s+equipad/gi;
-    while ((m = tipoEquippedPt.exec(text)) !== null) {
-      pushEquipOrBuffTag(tags, "equip_only", m[1] || "");
-    }
-    const typeEquippedEn = /([a-z\- ]{3,24})-type\s+monster\s+equipped/gi;
-    while ((m = typeEquippedEn.exec(text)) !== null) {
-      pushEquipOrBuffTag(tags, "equip_only", m[1] || "");
-    }
-    const massRe = /(?:destr(?:ua|ói|oi|u[ií]|oy|oys)|elimina(?:r)?|remova|destroy|wipe|reduz(?:e|es)?(?: o poder)?)\s+(?:tod[oa]s?|all|every)?\s*(?:os\s+)?(?:monstros?\s+)?([a-z\- ]{3,20})(?:\s+monsters?)?/gi;
-    while ((m = massRe.exec(text)) !== null) {
-      const key = normalizeTribalKey(m[1] || "");
-      if (!TRIBAL_KEYS.includes(key)) continue;
-      const tribeSlug = key.replace(/\s+/g, "_");
-      if (oppOnly) tags.push(`mass_tipo_wipe_opp:${tribeSlug}`);
-      else tags.push(`mass_tipo_wipe_global:${tribeSlug}`);
-    }
-    for (const key of TRIBAL_KEYS) {
-      const pat = tribalWordPattern(key);
-      const re = new RegExp(
-        `(?:tod[oa]s?|all)\\s+(?:os\\s+)?(?:monstros?\\s+)?${pat}|(?:monstros?\\s+)?${pat}\\s+(?:monsters?\\s+)?(?:no|on|do)\\s+(?:campo|field)`,
-        "i"
-      );
-      if (!re.test(text)) continue;
-      if (!/(destr|elimina|remova|destroy|wipe|send.*grave|reduz)/i.test(text)) {
-        continue;
-      }
-      const tribeSlug = key.replace(/\s+/g, "_");
-      const tag = oppOnly ? `mass_tipo_wipe_opp:${tribeSlug}` : `mass_tipo_wipe_global:${tribeSlug}`;
-      if (!tags.includes(tag)) tags.push(tag);
-    }
-    const equipRe = /equip(?:e|ment)?\s+(?:apenas\s+a|only\s+to)\s+(?:um\s+|a\s+|an\s+)?(?:monstro\s+)?([a-z\- ]{3,24})/gi;
-    while ((m = equipRe.exec(text)) !== null) {
-      pushEquipOrBuffTag(tags, "equip_only", m[1] || "");
-    }
-    const equipOnlyPtEn = /(?:s[oó]\s+pode\s+ser\s+equipad[oa]|can\s+only\s+be\s+equipped\s+to)\s+(?:em\s+|to\s+)?(?:monstros?\s+|um\s+monstro\s+)?([a-z\- ]{3,24})/gi;
-    while ((m = equipOnlyPtEn.exec(text)) !== null) {
-      pushEquipOrBuffTag(tags, "equip_only", m[1] || "");
-    }
-    const equipadoEm = /equipad[oa]\s+(?:apenas\s+)?(?:em|a)\s+(?:um\s+)?(?:monstros?\s+)?([a-z\- ]{3,20})/gi;
-    while ((m = equipadoEm.exec(text)) !== null) {
-      pushEquipOrBuffTag(tags, "equip_only", m[1] || "");
-    }
-    const buffRe = /(?:aumenta|increase[sd]?|ganha|gains?)\s+(?:o\s+|the\s+)?(?:poder|atk|def|power)\s+(?:d[oe]s?\s+|of\s+)?(?:monstros?\s+|monsters?\s+)?([a-z\- /]{3,40})/gi;
-    while ((m = buffRe.exec(text)) !== null) {
-      const chunk = m[1] || "";
-      for (const key of TRIBAL_KEYS) {
-        if (new RegExp(`\\b${tribalWordPattern(key)}\\b`, "i").test(chunk)) {
-          pushEquipOrBuffTag(tags, "buffs", key);
-        }
-      }
-    }
-    if (/equip.*(?:warrior|guerreiro)|(?:warrior|guerreiro).*equip/i.test(lower)) {
-      if (!tags.some((t) => t.startsWith("equip_only_tipo:") || t.startsWith("equip_only:"))) {
-        if (/apenas|only|intended for|destinad/i.test(lower)) {
-          tags.push("equip_only_tipo:warrior");
-        }
-      }
-    }
-    for (const t of [...tags]) {
-      if (t.startsWith("equip_only_tipo:") || t.startsWith("equip_only_attr:")) {
-        const legacy = `equip_only:${t.split(":")[1]}`;
-        if (!tags.includes(legacy)) tags.push(legacy);
-      }
-    }
-    return tags;
-  }
-  function parseTaggedValue(tags, prefix) {
-    const out = [];
-    const p = `${prefix}:`;
-    for (const t of tags) {
-      if (t.startsWith(p)) out.push(t.slice(p.length));
-    }
-    return out;
-  }
-
   // src/lib/deck-rules.ts
   var DECK_SIZE = 40;
   var DEFAULT_COPY_LIMIT = 3;
@@ -21654,23 +21739,25 @@
     if (!deck.length) return 0;
     return deck.filter(pred).length / deck.length;
   }
-  function focusPredicate(target) {
-    if (target === 5) return (c) => (c.power_tier || 1) >= 4;
-    if (target === 4) return (c) => (c.power_tier || 1) >= 4;
+  function focusPredicate(target, powerOf) {
+    const range = unitPowerFocusRange(target);
     return (c) => {
-      const t = c.power_tier || 1;
-      return t === 2 || t === 3;
+      const cp = powerOf(c);
+      if (cp < range.min) return false;
+      if (range.max != null && cp > range.max) return false;
+      return true;
     };
   }
   function focusMinRatio(target) {
-    if (target === 5) return 0.55;
-    if (target === 4) return 0.55;
-    return 0.6;
+    if (target === 5) return 0.5;
+    if (target === 4) return 0.5;
+    return 0.55;
   }
   function focusLabel(target) {
-    if (target === 5) return "T4+";
-    if (target === 4) return "T4+";
-    return "T2\u2013T3";
+    const r = unitPowerFocusRange(target);
+    if (target === 5) return `poder \u2265${r.min}`;
+    if (target === 4) return `poder ${r.min}\u2013${r.max}`;
+    return `poder ${r.min}\u2013${r.max}`;
   }
   function isAllowedByTierPolicy(card, target, deck, opts) {
     const pt = card.power_tier || 1;
@@ -21835,6 +21922,8 @@
       if (!card.desc_pt) return null;
       return manualMap.get(effectTextKey(card.desc_pt)) ?? null;
     }
+    const powerOf = (c) => cardDeckPower(c, manualFor(c));
+    const inFocus = focusPredicate(target, powerOf);
     function scoreOf(c) {
       return synergyScore(
         c,
@@ -21935,7 +22024,7 @@
       const filtered2 = pool2.filter((c) => {
         if (kind && slotKind(c) !== kind) return false;
         if (!canPassGates(c, policyOpts)) return false;
-        if (phase === "focus" && !focusPredicate(target)(c)) return false;
+        if (phase === "focus" && !inFocus(c)) return false;
         if (phase === "support" && kind && (kind === "equip" || kind === "trap" || kind === "spell") && !needsSupportSlot(kind, state2, targets)) {
           return false;
         }
@@ -21949,14 +22038,16 @@
       const band2 = powerBandForTier(target);
       const scored = filtered2.map((c) => {
         let score = scoreOf(c) + rand() * 18;
-        if (focusPredicate(target)(c)) score += phase === "focus" ? 50 : 28;
+        if (inFocus(c)) score += phase === "focus" ? 50 : 28;
         if (coreSet.has(c.slug)) score += 20;
         if (isLivre && libreAxis && normTipo(c.tipo) === libreAxis) score += 40;
-        const cp = cardDeckPower(c, manualFor(c));
-        if (target === 5) score += cp * 3;
-        else if (target === 4) score += cp * 1.5;
-        else score += Math.max(0, 8 - cp);
-        if (band2.max != null && cp >= 8) score -= 15;
+        const cp = powerOf(c);
+        if (target === 5) score += cp * 3.5;
+        else if (target === 4) score += cp * 2;
+        else score += Math.max(0, 10 - cp) * 2;
+        if (band2.max != null && cp >= 10) score -= 20;
+        if (target === 3 && cp >= 9) score -= 25;
+        if (target === 5 && cp < 8) score -= 12;
         return { c, score };
       });
       return pickWeightedTopK(scored, phase === "focus" ? 8 : 12);
@@ -22098,7 +22189,7 @@
     }
     const focusNeed = Math.ceil(DECK_SIZE * focusMinRatio(target));
     guard = 0;
-    while (deckList.filter(focusPredicate(target)).length < focusNeed && state2.total < DECK_SIZE && state2.typeCounts.monster < (lockedQuotas ? targets.monster : DECK_SIZE) && !supportDeficitKinds().length && guard < 1e3) {
+    while (deckList.filter(inFocus).length < focusNeed && state2.total < DECK_SIZE && state2.typeCounts.monster < (lockedQuotas ? targets.monster : DECK_SIZE) && !supportDeficitKinds().length && guard < 1e3) {
       guard += 1;
       const pick = pickBest(candidates, "monster", "focus");
       if (!pick) break;
@@ -22234,7 +22325,7 @@
       }
     }
     const band = powerBandForTier(target);
-    const POWER_TUNE_MAX = target === 5 ? 120 : 80;
+    const POWER_TUNE_MAX = target === 5 ? 160 : target === 4 ? 100 : 90;
     function currentPower() {
       return deckTotalPower(stateToEntries(state2), bySlug, manualMap);
     }
@@ -22336,7 +22427,7 @@
         else break;
       }
     }
-    const focusPct = pctOf(deckList, focusPredicate(target));
+    const focusPct = pctOf(deckList, inFocus);
     const focusRatioNeed = focusMinRatio(target);
     if (focusPct < focusRatioNeed) {
       const tierName = target === 5 ? "Ultra Hard" : target === 4 ? "Hard" : "Mediano";
@@ -23528,6 +23619,7 @@
     const statusClass = c.image_status === "ok" ? "status-ok" : "status-missing";
     const effect = c.desc_pt || c.desc_en || "Sem texto de efeito no cat\xE1logo (vanilla ou sem desc_*).";
     const manual = c.desc_pt ? state.effectTiers[effectTextKey(c.desc_pt)] ?? null : null;
+    const effectiveTier = resolveCardEffectTier(c, manual);
     const deckPow = cardDeckPower(c, manual);
     const body = deckBodyWeight(c);
     const effW = deckEffectWeight(c, manual);
@@ -23536,6 +23628,10 @@
     const facts = [
       { k: "Raridade", v: `${c.raridade} \u2014 ${rarityName}` },
       { k: "Power Tier", v: String(c.power_tier ?? "\u2014") },
+      {
+        k: "Tier efeito (efetivo)",
+        v: effectiveTier == null ? "\u2014" : `T${effectiveTier}${manual != null && manual !== effectiveTier ? ` (base T${manual}; corpo ATK/DEF)` : ""}`
+      },
       { k: "Poder (deck)", v: String(deckPow) },
       {
         k: "Pesos",
@@ -23554,7 +23650,7 @@
       html: true
     });
     let tierControls = "";
-    if (c.has_effect && c.desc_pt) {
+    if (c.has_effect && c.desc_pt && !c.effect_tags?.includes("vanilla")) {
       const key = effectTextKey(c.desc_pt);
       const cur = state.effectTiers[key];
       tierControls = `

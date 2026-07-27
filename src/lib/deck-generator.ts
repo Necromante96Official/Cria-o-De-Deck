@@ -13,6 +13,7 @@ import {
   effectTextKey,
   powerBandForTier,
   powerInBand,
+  unitPowerFocusRange,
 } from "./card-power.ts";
 import {
   DECK_SIZE,
@@ -937,26 +938,30 @@ function pctOf(deck: Card[], pred: (c: Card) => boolean): number {
   return deck.filter(pred).length / deck.length;
 }
 
-function focusPredicate(target: SelectableTier): (c: Card) => boolean {
-  // T5 (Ultra Hard): foco em cartas fortes (power_tier ≥ 4), alinhado à nova escala de poder.
-  if (target === 5) return (c) => (c.power_tier || 1) >= 4;
-  if (target === 4) return (c) => (c.power_tier || 1) >= 4;
+function focusPredicate(
+  target: SelectableTier,
+  powerOf: (c: Card) => number,
+): (c: Card) => boolean {
+  const range = unitPowerFocusRange(target);
   return (c) => {
-    const t = c.power_tier || 1;
-    return t === 2 || t === 3;
+    const cp = powerOf(c);
+    if (cp < range.min) return false;
+    if (range.max != null && cp > range.max) return false;
+    return true;
   };
 }
 
 function focusMinRatio(target: SelectableTier): number {
-  if (target === 5) return 0.55;
-  if (target === 4) return 0.55;
-  return 0.6;
+  if (target === 5) return 0.5;
+  if (target === 4) return 0.5;
+  return 0.55;
 }
 
 function focusLabel(target: SelectableTier): string {
-  if (target === 5) return "T4+";
-  if (target === 4) return "T4+";
-  return "T2–T3";
+  const r = unitPowerFocusRange(target);
+  if (target === 5) return `poder ≥${r.min}`;
+  if (target === 4) return `poder ${r.min}–${r.max}`;
+  return `poder ${r.min}–${r.max}`;
 }
 
 type TierPolicyOpts = {
@@ -1171,6 +1176,9 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
     return manualMap.get(effectTextKey(card.desc_pt)) ?? null;
   }
 
+  const powerOf = (c: Card) => cardDeckPower(c, manualFor(c));
+  const inFocus = focusPredicate(target, powerOf);
+
   function scoreOf(c: Card): number {
     return synergyScore(
       c,
@@ -1312,7 +1320,7 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
     const filtered = pool.filter((c) => {
       if (kind && slotKind(c) !== kind) return false;
       if (!canPassGates(c, policyOpts)) return false;
-      if (phase === "focus" && !focusPredicate(target)(c)) return false;
+      if (phase === "focus" && !inFocus(c)) return false;
       if (
         phase === "support" &&
         kind &&
@@ -1336,14 +1344,16 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
     const band = powerBandForTier(target);
     const scored = filtered.map((c) => {
       let score = scoreOf(c) + rand() * 18;
-      if (focusPredicate(target)(c)) score += phase === "focus" ? 50 : 28;
+      if (inFocus(c)) score += phase === "focus" ? 50 : 28;
       if (coreSet.has(c.slug)) score += 20;
       if (isLivre && libreAxis && normTipo(c.tipo) === libreAxis) score += 40;
-      const cp = cardDeckPower(c, manualFor(c));
-      if (target === 5) score += cp * 3;
-      else if (target === 4) score += cp * 1.5;
-      else score += Math.max(0, 8 - cp);
-      if (band.max != null && cp >= 8) score -= 15;
+      const cp = powerOf(c);
+      if (target === 5) score += cp * 3.5;
+      else if (target === 4) score += cp * 2;
+      else score += Math.max(0, 10 - cp) * 2;
+      if (band.max != null && cp >= 10) score -= 20;
+      if (target === 3 && cp >= 9) score -= 25;
+      if (target === 5 && cp < 8) score -= 12;
       return { c, score };
     });
     return pickWeightedTopK(scored, phase === "focus" ? 8 : 12);
@@ -1524,7 +1534,7 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
   const focusNeed = Math.ceil(DECK_SIZE * focusMinRatio(target));
   guard = 0;
   while (
-    deckList.filter(focusPredicate(target)).length < focusNeed &&
+    deckList.filter(inFocus).length < focusNeed &&
     state.total < DECK_SIZE &&
     state.typeCounts.monster <
     (lockedQuotas ? targets.monster : DECK_SIZE) &&
@@ -1706,7 +1716,7 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
 
   // —— Phase 4: sintonizar poder do deck (raridade+efeito+corpo) ——
   const band = powerBandForTier(target);
-  const POWER_TUNE_MAX = target === 5 ? 120 : 80;
+  const POWER_TUNE_MAX = target === 5 ? 160 : target === 4 ? 100 : 90;
 
   function currentPower(): number {
     return deckTotalPower(stateToEntries(state), bySlug, manualMap);
@@ -1830,7 +1840,7 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
   }
 
   // Pós-validação
-  const focusPct = pctOf(deckList, focusPredicate(target));
+  const focusPct = pctOf(deckList, inFocus);
   const focusRatioNeed = focusMinRatio(target);
   if (focusPct < focusRatioNeed) {
     const tierName =

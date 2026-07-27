@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { cardHasRealEffect } from "../lib/effect-analyzer.ts";
 import {
   ASSETS_GRANDE,
   CARDS_JSON,
@@ -59,7 +60,7 @@ function normalizeCard(raw: CatalogCardRaw): Card {
 
   const desc_pt = raw.desc_pt?.trim() || undefined;
   const desc_en = raw.desc_en?.trim() || undefined;
-  const has_effect = Boolean(desc_pt || desc_en);
+  const has_effect = cardHasRealEffect({ desc_pt, desc_en });
 
   const raridade = String(raw.raridade || "N");
   const raridade_arquivo = raw.raridade_arquivo

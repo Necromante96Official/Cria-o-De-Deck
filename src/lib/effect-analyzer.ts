@@ -1,5 +1,46 @@
 import type { Card, PowerTier } from "../types/card.ts";
 
+/**
+ * Distingue texto de efeito mecânico de lore / materiais de fusão.
+ * Vanilla com flavor NÃO conta como has_effect.
+ */
+export function isRealEffectText(text: string | undefined | null): boolean {
+  if (!text?.trim()) return false;
+  const t = text.replace(/\s+/g, " ").trim();
+
+  // Só linha de materiais de fusão
+  if (/^["“][^"”]+["”]\s*\+\s*["“][^"”]+["”](\s*\+\s*["“][^"”]+["”])*\.?$/i.test(t)) {
+    return false;
+  }
+
+  // Keyword canónica do catálogo Forbidden Legacy
+  if (/efeito:/i.test(t)) return true;
+
+  // Regras contínuas / nome sem "EFEITO:"
+  if (
+    /o nome deste|enquanto (esta|este|ele) (carta|card)|n[aã]o pode(m)? (ser|atacar|ativar)|[eé] (considerad[ao]|tratad[ao])|trata(-se)? como|seu nome se torna|o nome .* se torna/i.test(
+      t,
+    )
+  ) {
+    return true;
+  }
+
+  // Verbos mecânicos claros (evitar "destruído" em lore: exige formas de regra)
+  if (
+    /\b(destrua|destrói|elimine|remova|envie ao|descarte|invoque|negue|ganha \d+|aumenta.{0,20}\d+|cause \d+|role um dado|procure no deck|adicione .{0,20}(m[aã]o|deck))\b/i.test(
+      t,
+    )
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+export function cardHasRealEffect(card: Pick<Card, "desc_pt" | "desc_en">): boolean {
+  return isRealEffectText(card.desc_pt) || isRealEffectText(card.desc_en);
+}
+
 /** Peso base por tag de efeito (a mais forte vence) */
 export const TAG_WEIGHTS: Record<string, PowerTier> = {
   board_wipe: 5,
@@ -11,14 +52,14 @@ export const TAG_WEIGHTS: Record<string, PowerTier> = {
   virus_wipe: 5,
   removal_control: 4,
   explosive_equip: 4,
-  multi_attack: 4,
+  multi_attack: 5,
   power_lock: 4,
   attacker_lock: 4,
-  direct_attack: 4,
-  piercing_pressure: 4,
-  burn_direct: 4,
-  burn_recurring: 4,
-  attack_boost_high: 4,
+  direct_attack: 5,
+  piercing_pressure: 5,
+  burn_direct: 5,
+  burn_recurring: 5,
+  attack_boost_high: 5,
   battle_destroy: 3,
   attack_boost: 3,
   burn_conditional: 3,
@@ -505,10 +546,13 @@ export function parseTaggedValue(
 }
 
 export function collectEffectTags(card: Card): string[] {
+  if (!cardHasRealEffect(card)) {
+    return ["vanilla"];
+  }
   const set = new Set<string>();
   for (const t of textTagsForCard(card)) set.add(t);
   if (set.size === 0) {
-    set.add(card.has_effect ? "soft_effect" : "vanilla");
+    set.add("soft_effect");
   }
   return [...set].sort();
 }
@@ -530,8 +574,15 @@ export function hasAbsurdEffect(tags: string[], effectWeight: PowerTier): boolea
 export function analyzeCardEffects(
   card: Card,
 ): { effect_tags: string[]; effect_weight: PowerTier } {
+  // Corrige flag legado (desc lore ≠ efeito)
+  card.has_effect = cardHasRealEffect(card);
+
   const effect_tags = collectEffectTags(card);
   let effect_weight = effectWeightFromTags(effect_tags);
+
+  if (!card.has_effect || effect_tags.includes("vanilla")) {
+    return { effect_tags: ["vanilla"], effect_weight: 1 };
+  }
 
   const text = `${card.desc_pt || ""} ${card.desc_en || ""}`;
 

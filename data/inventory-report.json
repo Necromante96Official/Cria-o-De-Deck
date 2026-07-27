@@ -1,11 +1,11 @@
 {
-  "gerado_em": "2026-07-27T13:26:02.154Z",
+  "gerado_em": "2026-07-27T14:03:51.255Z",
   "versao": "1784056296",
   "total_cartas": 984,
   "com_arte": 0,
   "sem_arte": 984,
-  "com_efeito": 426,
-  "sem_efeito": 558,
+  "com_efeito": 386,
+  "sem_efeito": 598,
   "por_raridade": {
     "R": 264,
     "N": 363,
@@ -20,11 +20,11 @@
     "Field": 6
   },
   "por_power_tier": {
-    "1": 463,
-    "2": 194,
-    "3": 101,
-    "4": 90,
-    "5": 136
+    "1": 481,
+    "2": 177,
+    "3": 87,
+    "4": 89,
+    "5": 150
   },
   "missing_images": [
     "30000-year_white_turtle",

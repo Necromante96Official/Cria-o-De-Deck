@@ -5,6 +5,7 @@ import {
   deckRarityWeight,
   deckTotalPower,
   effectTextKey,
+  resolveCardEffectTier,
 } from "../lib/card-power.ts";
 import { exportDeckToExcel } from "../lib/deck-export.ts";
 import { generateDeck } from "../lib/deck-generator.ts";
@@ -1455,6 +1456,7 @@ function openModal(slug: string): void {
   const manual = c.desc_pt
     ? state.effectTiers[effectTextKey(c.desc_pt)] ?? null
     : null;
+  const effectiveTier = resolveCardEffectTier(c, manual);
   const deckPow = cardDeckPower(c, manual);
   const body = deckBodyWeight(c);
   const effW = deckEffectWeight(c, manual);
@@ -1467,6 +1469,16 @@ function openModal(slug: string): void {
   const facts: Array<{ k: string; v: string; html?: boolean }> = [
     { k: "Raridade", v: `${c.raridade} — ${rarityName}` },
     { k: "Power Tier", v: String(c.power_tier ?? "—") },
+    {
+      k: "Tier efeito (efetivo)",
+      v:
+        effectiveTier == null
+          ? "—"
+          : `T${effectiveTier}${manual != null && manual !== effectiveTier
+            ? ` (base T${manual}; corpo ATK/DEF)`
+            : ""
+          }`,
+    },
     { k: "Poder (deck)", v: String(deckPow) },
     {
       k: "Pesos",
@@ -1486,7 +1498,7 @@ function openModal(slug: string): void {
   });
 
   let tierControls = "";
-  if (c.has_effect && c.desc_pt) {
+  if (c.has_effect && c.desc_pt && !c.effect_tags?.includes("vanilla")) {
     const key = effectTextKey(c.desc_pt);
     const cur = state.effectTiers[key];
     tierControls = `
