@@ -1,4 +1,18 @@
 {
-  "updated_at": null,
-  "tiers": {}
+  "updated_at": "2026-07-27T13:28:39.938Z",
+  "tiers": {
+    "efeito: quando o atk de um monstro oponente for igual ou inferior a 2500, ele sera eliminado do campo de jogo.": 3,
+    "efeito: o monstro equipado ganha 500 de atk. quando este card for enviado para o cemiterio: cause 500 de dano ao seu oponente.": 4,
+    "efeito: essa carta ignora o monstro adversario e ataca o lp diretamente": 3,
+    "efeito: esta carta ganha 300 de poder para cada \"des frog\", \"treeborn frog\" e \"frog the jam\" na mao, campo e cemiterio.": 3,
+    "efeito: quando esta carta for invocada, destrua todos os monstros insect no campo do seu oponente.": 3,
+    "efeito: uma rajada de secura elimina todos os monstros fish do seu oponente em jogo.": 3,
+    "efeito: uma maldicao elimina todos os monstros zombie do seu oponente em jogo.": 3,
+    "efeito: aumente o atk e a def de um monstro equipado com esta carta em 500 pontos. quando esta carta for enviada do campo para o cemiterio, ela retorna para o topo do seu deck.": 4,
+    "efeito: aumenta o poder das cartas fish / sea serpent e aqua em 500 pontos.": 4,
+    "efeito: uma pocao de fada que aumenta os pontos de vida em 2000!": 3,
+    "efeito: reduz o atk/def dos monstros do seu oponente em jogo em 500 pontos! e aumenta o atk/def dos seus monstros em 500 pontos!": 4,
+    "efeito: esse monstro aplica dano perfurante em oponentes que estejam em modo de defesa.": 4,
+    "efeito: aumente o poder dos monstros frog que voce controla em 1000 quando invocado.": 3
+  }
 }

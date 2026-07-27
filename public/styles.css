@@ -2046,17 +2046,63 @@ body {
   color: var(--gold);
 }
 
-/* ——— Compact controls / nested menus / toasts ——— */
+/* --- Compact controls / nested menus / toasts --- */
 .create-controls--compact {
   display: flex;
   flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: 100%;
   gap: 0.55rem;
+}
+
+.create-controls--compact .menu-block,
+.create-controls--compact .actions--compact {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.create-controls--compact .filter-quota {
+  border-left: none;
+  padding-left: 0;
+  flex: unset;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.45rem 0.65rem;
+}
+
+.create-controls--compact .filter-quota .field-qty {
+  flex: 1 1 5.5rem;
+  min-width: 4.5rem;
+  width: auto;
+}
+
+.create-controls--compact .actions,
+.create-controls--compact .actions--compact {
+  margin-left: 0;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-self: stretch;
+}
+
+.create-controls--compact .actions--compact .btn {
+  flex: 0 1 auto;
+}
+
+.create-controls--compact .actions--compact .btn.primary {
+  flex: 0 0 auto;
+  min-width: 8.5rem;
 }
 
 .menu-block {
   border: 1px solid var(--line);
   background: rgba(0, 0, 0, 0.22);
   padding: 0;
+  width: 100%;
 }
 
 .menu-block-summary {
@@ -2070,13 +2116,17 @@ body {
   user-select: none;
 }
 
-.menu-block-summary::-webkit-details-marker { display: none; }
+.menu-block-summary::-webkit-details-marker {
+  display: none;
+}
 
 .menu-block-body {
   padding: 0.35rem 0.7rem 0.7rem;
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .filter-row--menus {
@@ -2084,6 +2134,7 @@ body {
   flex-wrap: wrap;
   gap: 0.45rem;
   align-items: flex-end;
+  width: 100%;
 }
 
 .field--compact {
@@ -2136,10 +2187,11 @@ body {
 
 .menu-dd-panel {
   position: absolute;
-  z-index: 40;
+  z-index: 50;
   top: calc(100% + 4px);
   left: 0;
-  right: 0;
+  min-width: 100%;
+  width: max(100%, 12rem);
   max-height: 220px;
   overflow: auto;
   border: 1px solid var(--line-strong);
@@ -2180,6 +2232,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+  width: 100%;
 }
 
 .actions--compact .btn {
@@ -2209,14 +2262,30 @@ body {
   animation: toastIn 0.22s ease both;
 }
 
-.toast--ok { border-color: rgba(111, 168, 118, 0.55); }
-.toast--err { border-color: rgba(209, 107, 92, 0.6); }
-.toast--info { border-color: var(--line-strong); }
-.toast--out { opacity: 0; transform: translateY(6px); transition: 0.25s ease; }
+.toast--ok {
+  border-color: rgba(111, 168, 118, 0.55);
+}
+.toast--err {
+  border-color: rgba(209, 107, 92, 0.6);
+}
+.toast--info {
+  border-color: var(--line-strong);
+}
+.toast--out {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: 0.25s ease;
+}
 
 @keyframes toastIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .modal-effect-tier {
@@ -2257,12 +2326,9 @@ body {
   color: var(--gold);
 }
 
-.catalog-grid {
-  gap: 0.55rem;
-}
-
-.effects-list {
-  gap: 0.4rem;
+.warning-line {
+  margin: 0;
+  line-height: 1.35;
 }
 
 @media (max-width: 720px) {
@@ -2274,6 +2340,15 @@ body {
   .field--compact {
     min-width: 0;
     width: 100%;
+  }
+  .create-controls--compact .actions--compact {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .create-controls--compact .actions--compact .btn.primary {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
   }
   .toast-host {
     left: 1rem;

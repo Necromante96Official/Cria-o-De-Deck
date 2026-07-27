@@ -938,8 +938,9 @@ function pctOf(deck: Card[], pred: (c: Card) => boolean): number {
 }
 
 function focusPredicate(target: SelectableTier): (c: Card) => boolean {
-  if (target === 5) return (c) => (c.power_tier || 1) === 5;
-  if (target === 4) return (c) => (c.power_tier || 1) === 4;
+  // T5 (Ultra Hard): foco em cartas fortes (power_tier ≥ 4), alinhado à nova escala de poder.
+  if (target === 5) return (c) => (c.power_tier || 1) >= 4;
+  if (target === 4) return (c) => (c.power_tier || 1) >= 4;
   return (c) => {
     const t = c.power_tier || 1;
     return t === 2 || t === 3;
@@ -947,9 +948,15 @@ function focusPredicate(target: SelectableTier): (c: Card) => boolean {
 }
 
 function focusMinRatio(target: SelectableTier): number {
-  if (target === 5) return 0.8;
-  if (target === 4) return 0.7;
+  if (target === 5) return 0.55;
+  if (target === 4) return 0.55;
   return 0.6;
+}
+
+function focusLabel(target: SelectableTier): string {
+  if (target === 5) return "T4+";
+  if (target === 4) return "T4+";
+  return "T2–T3";
 }
 
 type TierPolicyOpts = {
@@ -1697,9 +1704,9 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
     }
   }
 
-  // —— Phase 4: sintonizar poder do deck (raridade+efeito) ——
+  // —— Phase 4: sintonizar poder do deck (raridade+efeito+corpo) ——
   const band = powerBandForTier(target);
-  const POWER_TUNE_MAX = 80;
+  const POWER_TUNE_MAX = target === 5 ? 120 : 80;
 
   function currentPower(): number {
     return deckTotalPower(stateToEntries(state), bySlug, manualMap);
@@ -1824,19 +1831,12 @@ export function generateDeck(options: GenerateDeckOptions): DeckResult {
 
   // Pós-validação
   const focusPct = pctOf(deckList, focusPredicate(target));
-  if (target === 5) {
-    if (focusPct < 0.8) {
-      warnings.push(
-        `Ultra Hard: ${(focusPct * 100).toFixed(0)}% T5 (alvo ≥80%).`,
-      );
-    }
-  } else if (target === 4) {
-    if (focusPct < 0.7) {
-      warnings.push(`Hard: ${(focusPct * 100).toFixed(0)}% T4 (alvo ≥70%).`);
-    }
-  } else if (focusPct < 0.6) {
+  const focusRatioNeed = focusMinRatio(target);
+  if (focusPct < focusRatioNeed) {
+    const tierName =
+      target === 5 ? "Ultra Hard" : target === 4 ? "Hard" : "Mediano";
     warnings.push(
-      `Mediano: ${(focusPct * 100).toFixed(0)}% T2–T3 (alvo ≥60%).`,
+      `${tierName}: ${(focusPct * 100).toFixed(0)}% ${focusLabel(target)} (alvo ≥${(focusRatioNeed * 100).toFixed(0)}%).`,
     );
   }
 

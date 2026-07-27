@@ -112,13 +112,12 @@ export interface PowerBand {
 }
 
 /**
- * Bandas recalibradas para raridade+efeito_remap+corpo
- * (máx. teórico ~14/carta; escala ~1.2× face à fórmula antiga raridade+efeito 3–5).
+ * Bandas para raridade+efeito_remap+corpo (smoke: T3~220, T4~300, T5~310–330).
  */
 export function powerBandForTier(tier: SelectableTier): PowerBand {
-  if (tier === 3) return { min: 170, max: 250 };
-  if (tier === 4) return { min: 260, max: 360 };
-  return { min: 380, max: null };
+  if (tier === 3) return { min: 160, max: 240 };
+  if (tier === 4) return { min: 250, max: 330 };
+  return { min: 300, max: null };
 }
 
 export function powerInBand(total: number, band: PowerBand): boolean {

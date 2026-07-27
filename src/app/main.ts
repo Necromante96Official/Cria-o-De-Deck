@@ -357,7 +357,7 @@ function updateDeckWarnings(): void {
   const snap = buildEditableSnapshot();
   const deck = state.deck;
   if (!snap || !deck) {
-    el.warnings.textContent = "";
+    el.warnings.replaceChildren();
     return;
   }
   const msgs: string[] = [];
@@ -371,7 +371,14 @@ function updateDeckWarnings(): void {
   for (const w of deck.warnings) {
     if (!w.startsWith("Deck incompleto")) msgs.push(w);
   }
-  el.warnings.textContent = msgs.join(" · ");
+  const frag = document.createDocumentFragment();
+  for (const msg of msgs) {
+    const line = document.createElement("p");
+    line.className = "warning-line";
+    line.textContent = msg;
+    frag.appendChild(line);
+  }
+  el.warnings.replaceChildren(frag);
 }
 
 function applyEditableToDisplay(): void {
@@ -680,9 +687,9 @@ function renderDeckMeta(): void {
   const deck = state.deck;
   if (!deck || !state.editableDeck) {
     el.deckSummary.hidden = true;
-    el.warnings.textContent = "";
+    el.warnings.replaceChildren();
     el.genMeta.textContent =
-      "Em Por tipo, escolhe raça e/ou atributo; depois gera o deck.";
+      "Escolhe arquetípico e/ou tipo/atributo; depois gera o deck.";
     return;
   }
 
@@ -697,13 +704,23 @@ function renderDeckMeta(): void {
         : deck.gods_mode === "gods_1"
           ? "deuses×1"
           : "sem deuses";
-  const tipoLabel = deck.monster_tipo;
-  const attrLabel = deck.monster_atributo;
+  const tipos =
+    deck.monster_tipos?.length
+      ? deck.monster_tipos
+      : deck.monster_tipo
+        ? [deck.monster_tipo]
+        : [];
+  const attrs =
+    deck.monster_atributos?.length
+      ? deck.monster_atributos
+      : deck.monster_atributo
+        ? [deck.monster_atributo]
+        : [];
   el.genMeta.textContent =
     `${deck.archetype_id}` +
-    (tipoLabel ? ` · tipo ${tipoLabel}` : "") +
-    (attrLabel ? ` · attr ${attrLabel}` : "") +
-    (!tipoLabel && !attrLabel && deck.libre_axis
+    (tipos.length ? ` · tipo ${tipos.join("/")}` : "") +
+    (attrs.length ? ` · attr ${attrs.join("/")}` : "") +
+    (!tipos.length && !attrs.length && deck.libre_axis
       ? ` · eixo ${deck.libre_axis}`
       : "") +
     ` · Tier ${deck.target_tier} · poder ${deck.total_deck_power}` +
@@ -1408,11 +1425,16 @@ function openModal(slug: string): void {
 
   el.modal.hidden = false;
   el.modalArt.innerHTML = "";
-  if (c.image_status === "ok") {
+  {
     const img = document.createElement("img");
-    img.src = cardImageSrc(c);
     img.alt = c.nome_pt || c.nome;
-    img.dataset.fallback = "0";
+    if (c.image_status === "ok") {
+      img.src = cardImageSrc(c);
+      img.dataset.fallback = "0";
+    } else {
+      img.src = prodImageUrl(c.slug);
+      img.dataset.fallback = "1";
+    }
     img.onerror = () => {
       if (img.dataset.fallback === "0") {
         img.dataset.fallback = "1";
@@ -1422,8 +1444,6 @@ function openModal(slug: string): void {
       el.modalArt.innerHTML = `<div class="missing">Arte em falta</div>`;
     };
     el.modalArt.appendChild(img);
-  } else {
-    el.modalArt.innerHTML = `<div class="missing">Arte em falta</div>`;
   }
 
   const rarityName = RARITY_LABELS[c.raridade] || c.raridade;
@@ -1558,25 +1578,27 @@ function artNode(
 ): HTMLElement {
   const frame = document.createElement("div");
   frame.className = "art-frame";
+  const img = document.createElement("img");
+  img.alt = c.nome_pt || c.nome;
+  img.loading = opts?.loading ?? "lazy";
+  img.decoding = opts?.loading === "eager" ? "sync" : "async";
+  // Sem arte local: tenta CDN oficial directamente.
   if (c.image_status === "ok") {
-    const img = document.createElement("img");
     img.src = cardImageSrc(c);
-    img.alt = c.nome_pt || c.nome;
-    img.loading = opts?.loading ?? "lazy";
-    img.decoding = opts?.loading === "eager" ? "sync" : "async";
     img.dataset.fallback = "0";
-    img.onerror = () => {
-      if (img.dataset.fallback === "0") {
-        img.dataset.fallback = "1";
-        img.src = prodImageUrl(c.slug);
-        return;
-      }
-      frame.innerHTML = `<span class="missing">sem arte</span>`;
-    };
-    frame.appendChild(img);
   } else {
-    frame.innerHTML = `<span class="missing">sem arte</span>`;
+    img.src = prodImageUrl(c.slug);
+    img.dataset.fallback = "1";
   }
+  img.onerror = () => {
+    if (img.dataset.fallback === "0") {
+      img.dataset.fallback = "1";
+      img.src = prodImageUrl(c.slug);
+      return;
+    }
+    frame.innerHTML = `<span class="missing">sem arte</span>`;
+  };
+  frame.appendChild(img);
   return frame;
 }
 
@@ -1586,7 +1608,7 @@ function renderDeck(): void {
     el.deckSummary.hidden = true;
     el.deckGrid.replaceChildren();
     el.deckGrid.classList.remove("deck-board--animate");
-    el.warnings.textContent = "";
+    el.warnings.replaceChildren();
     el.genMeta.textContent =
       "Escolhe arquetípico e/ou tipo/atributo; depois gera o deck.";
     syncDeckActionButtons();
