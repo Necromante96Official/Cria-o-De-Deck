@@ -50,11 +50,18 @@
 
     <div class="app-toolbar" id="app-toolbar">
       <div class="toolbar-block" id="toolbar-create" data-toolbar-for="create">
-        <div class="toolbar-row toolbar-row--archetype">
-          <span class="toolbar-label">Arquetípico</span>
-          <div class="chips chips--scroll" id="archetype-chips" role="group" aria-label="Arquetípico"></div>
-        </div>
-        <div class="toolbar-row toolbar-row--controls">
+        <div class="toolbar-row toolbar-row--pickers">
+          <div class="menu-dd" id="field-archetype">
+            <button type="button" class="menu-dd-toggle" id="btn-archetype-menu" aria-expanded="false"
+              aria-controls="archetype-panel">
+              <span class="menu-dd-label">Arquetípico</span>
+              <span class="menu-dd-value" id="archetype-summary">Por tipo</span>
+            </button>
+            <div class="menu-dd-panel" id="archetype-panel" hidden>
+              <div class="menu-dd-options menu-dd-options--cards" id="archetype-chips" role="group"
+                aria-label="Arquetípico"></div>
+            </div>
+          </div>
           <div class="menu-dd" id="field-monster-tipo">
             <button type="button" class="menu-dd-toggle" id="btn-tipos-menu" aria-expanded="false"
               aria-controls="monster-tipos-panel">
@@ -75,6 +82,8 @@
               <div class="menu-dd-options" id="monster-attrs-options" role="group" aria-label="Atributos"></div>
             </div>
           </div>
+        </div>
+        <div class="toolbar-row toolbar-row--settings">
           <label class="field field--compact">
             <span>Dificuldade</span>
             <select id="tier">
@@ -155,13 +164,13 @@
               <option value="15">15</option>
             </select>
           </label>
-          <div class="toolbar-actions">
-            <button type="button" class="btn primary" id="btn-generate">Gerar deck</button>
-            <button type="button" class="btn ghost" id="btn-save-deck" disabled>Salvar</button>
-            <button type="button" class="btn ghost" id="btn-saved-decks" aria-expanded="false"
-              aria-controls="decks-panel">Decks</button>
-            <button type="button" class="btn ghost" id="btn-export-deck" disabled>Excel</button>
-          </div>
+        </div>
+        <div class="toolbar-row toolbar-row--actions">
+          <button type="button" class="btn primary btn-generate" id="btn-generate">Gerar deck</button>
+          <button type="button" class="btn ghost" id="btn-save-deck" disabled>Salvar</button>
+          <button type="button" class="btn ghost" id="btn-saved-decks" aria-expanded="false"
+            aria-controls="decks-panel">Decks</button>
+          <button type="button" class="btn ghost" id="btn-export-deck" disabled>Excel</button>
         </div>
       </div>
 
@@ -214,34 +223,22 @@
             <div class="seeds-list" id="decks-list" role="list"></div>
           </aside>
 
-          <aside id="card-picker-panel" class="card-picker-panel side-panel" hidden>
-            <div class="seeds-panel-head">
-              <h2>Adicionar carta</h2>
-              <button type="button" class="btn ghost seeds-close" id="btn-close-picker">Fechar</button>
+          <div class="deck-head" id="deck-head" hidden>
+            <div class="deck-summary" id="deck-summary">
+              <div class="sum-item" id="sum-total-item"><b id="sum-total">0/40</b><span>Cartas</span></div>
+              <div class="sum-item"><b id="sum-power">—</b><span>Poder</span></div>
+              <div class="sum-item"><b id="sum-avg">—</b><span>Tier méd.</span></div>
+              <div class="sum-item"><b id="sum-mon">0</b><span>Monstro</span></div>
+              <div class="sum-item"><b id="sum-spell">0</b><span>Magia</span></div>
+              <div class="sum-item"><b id="sum-equip">0</b><span>Equip</span></div>
+              <div class="sum-item"><b id="sum-trap">0</b><span>Trap</span></div>
             </div>
-            <label class="field search picker-search">
-              <span>Buscar</span>
-              <input type="search" id="picker-q" placeholder="Nome ou slug…" autocomplete="off" />
-            </label>
-            <p class="seeds-status" id="picker-status"></p>
-            <div class="picker-list" id="picker-list" role="list"></div>
-          </aside>
-
-          <div class="deck-summary" id="deck-summary" hidden>
-            <div class="sum-item" id="sum-total-item"><b id="sum-total">0/40</b><span>Cartas</span></div>
-            <div class="sum-item"><b id="sum-power">—</b><span>Poder</span></div>
-            <div class="sum-item"><b id="sum-avg">—</b><span>Tier médio</span></div>
-            <div class="sum-item"><b id="sum-mon">0</b><span>Monstro</span></div>
-            <div class="sum-item"><b id="sum-spell">0</b><span>Magia</span></div>
-            <div class="sum-item"><b id="sum-equip">0</b><span>Equip</span></div>
-            <div class="sum-item"><b id="sum-trap">0</b><span>Trap</span></div>
-          </div>
-
-          <div class="deck-meta-row">
-            <p class="gen-meta" id="gen-meta"></p>
-            <p class="warnings" id="deck-warnings"></p>
-            <div class="deck-toolbar" id="deck-toolbar" hidden>
-              <button type="button" class="btn ghost deck-add-btn" id="btn-add-card">Adicionar carta</button>
+            <div class="deck-meta-row">
+              <p class="gen-meta" id="gen-meta"></p>
+              <p class="warnings" id="deck-warnings"></p>
+              <div class="deck-toolbar" id="deck-toolbar" hidden>
+                <button type="button" class="btn ghost deck-add-btn" id="btn-add-card">Adicionar carta</button>
+              </div>
             </div>
           </div>
 
@@ -293,34 +290,159 @@
     </article>
   </div>
 
+  <div class="card-picker" id="card-picker-panel" hidden>
+    <div class="card-picker-backdrop" id="picker-backdrop"></div>
+    <article class="card-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+      <header class="card-picker-head">
+        <div>
+          <p class="guide-kicker">Deck</p>
+          <h2 id="picker-title">Adicionar carta</h2>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-picker" aria-label="Fechar">×</button>
+      </header>
+      <label class="field search picker-search">
+        <span>Buscar</span>
+        <input type="search" id="picker-q" placeholder="Nome ou slug…" autocomplete="off" />
+      </label>
+      <p class="seeds-status" id="picker-status"></p>
+      <div class="picker-list" id="picker-list" role="list"></div>
+    </article>
+  </div>
+
   <div class="guide" id="guide" hidden>
     <div class="guide-backdrop" id="guide-backdrop"></div>
     <article class="guide-panel" role="dialog" aria-modal="true" aria-labelledby="guide-title">
       <header class="guide-head">
         <div>
-          <p class="guide-kicker">Guia rápido</p>
+          <p class="guide-kicker">Forbidden Legacy</p>
           <h2 id="guide-title">Como Usar?</h2>
         </div>
         <button type="button" class="modal-close" id="guide-close" aria-label="Fechar guia">×</button>
       </header>
-      <p class="guide-intro">Gera decks, lê o poder das cartas e classifica efeitos — sem jargão desnecessário.</p>
+      <p class="guide-intro">Tudo o que precisas para gerar um deck de 40 cartas, ler o poder e ajustar o resultado —
+        em linguagem simples.</p>
       <div class="guide-body">
-        <details class="guide-section" open>
-          <summary>Visão geral</summary>
-          <div class="guide-section-body">
-            <p>O sistema gera um <strong>deck de 40 cartas</strong> com sinergia automática.</p>
-            <ul>
-              <li>Máximo de <strong>3 cópias</strong> por carta (deuses egípcios: só 1).</li>
-              <li>No desktop, <strong>botão direito</strong> na arte abre o detalhe ampliado.</li>
-            </ul>
+        <section class="guide-block">
+          <h3>O que é isto</h3>
+          <p>O sistema monta um <strong>deck de 40 cartas</strong> com sinergia automática a partir do catálogo
+            Forbidden Legacy.</p>
+          <ul class="guide-pills">
+            <li><span class="guide-pill">Criar</span> gera e edita o teu deck</li>
+            <li><span class="guide-pill">Catálogo</span> explora todas as cartas</li>
+            <li><span class="guide-pill">Efeitos</span> classifica o poder dos textos</li>
+          </ul>
+          <p>Máximo de <strong>3 cópias</strong> por carta (deuses egípcios: só 1).</p>
+        </section>
+
+        <section class="guide-block">
+          <h3>Como gerar</h3>
+          <ol class="guide-steps">
+            <li><strong>Arquetípico</strong> — tema (HERO, Blue-Eyes…) ou «Por tipo».</li>
+            <li><strong>Tipo / Atributo</strong> — filtra os monstros (Dragon, WATER…).</li>
+            <li><strong>Dificuldade</strong> — T3 mediano, T4 hard, T5 ultra hard.</li>
+            <li><strong>Deuses e quotas</strong> — quantos deuses, magias, equips e armadilhas.</li>
+            <li>Clica <strong>Gerar deck</strong>.</li>
+          </ol>
+        </section>
+
+        <section class="guide-block">
+          <h3>Como ler o deck</h3>
+          <ul>
+            <li>As <strong>pills</strong> no topo mostram cartas, poder total e composição.</li>
+            <li><strong>Clique</strong> na arte → escolhe quantas cópias (1–3).</li>
+            <li>Botão <strong>×</strong> → remove a carta.</li>
+            <li><strong>Botão direito</strong> (desktop) → detalhe ampliado com efeito e poder.</li>
+            <li><strong>Adicionar carta</strong> → abre o catálogo no centro para incluir à mão.</li>
+          </ul>
+        </section>
+
+        <section class="guide-block">
+          <h3>Poder da carta</h3>
+          <p class="guide-formula">Poder total = corpo (ATK/DEF) + raridade + efeito</p>
+          <div class="guide-power-grid">
+            <div>
+              <h4>Corpo</h4>
+              <p>Usa o maior entre ATK e DEF.</p>
+              <table class="guide-table">
+                <thead>
+                  <tr>
+                    <th>Faixa</th>
+                    <th>Peso</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>≤1000</td>
+                    <td>1</td>
+                  </tr>
+                  <tr>
+                    <td>1001–1600</td>
+                    <td>2</td>
+                  </tr>
+                  <tr>
+                    <td>1601–2000</td>
+                    <td>3</td>
+                  </tr>
+                  <tr>
+                    <td>2001–2500</td>
+                    <td>4</td>
+                  </tr>
+                  <tr>
+                    <td>2501–3500</td>
+                    <td>5</td>
+                  </tr>
+                  <tr>
+                    <td>3501–4000</td>
+                    <td>6</td>
+                  </tr>
+                  <tr>
+                    <td>≥4001</td>
+                    <td>7</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h4>Raridade</h4>
+              <table class="guide-table">
+                <thead>
+                  <tr>
+                    <th>Raridade</th>
+                    <th>Peso</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>N</td>
+                    <td>1</td>
+                  </tr>
+                  <tr>
+                    <td>R</td>
+                    <td>2</td>
+                  </tr>
+                  <tr>
+                    <td>SR</td>
+                    <td>3</td>
+                  </tr>
+                  <tr>
+                    <td>UR</td>
+                    <td>4</td>
+                  </tr>
+                </tbody>
+              </table>
+              <h4>Efeito</h4>
+              <p>Sem efeito → 0. Com efeito: T3→1, T4→2, T5→3.</p>
+            </div>
           </div>
-        </details>
-        <details class="guide-section">
-          <summary>Poder da carta</summary>
-          <div class="guide-section-body">
-            <p class="guide-formula">Poder = raridade + efeito (1–3) + corpo ATK</p>
-          </div>
-        </details>
+        </section>
+
+        <section class="guide-block">
+          <h3>Efeitos (aba Efeitos)</h3>
+          <p>Cada texto único pode ser marcado como <strong>T3</strong>, <strong>T4</strong> ou <strong>T5</strong>.
+            Isso alimenta o gerador e o «Poder efeito» no detalhe da carta. Grava com
+            <strong>Salvar tiers</strong>.
+          </p>
+        </section>
       </div>
     </article>
   </div>

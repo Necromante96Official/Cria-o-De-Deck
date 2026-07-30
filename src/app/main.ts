@@ -5,7 +5,6 @@ import {
   deckRarityWeight,
   deckTotalPower,
   effectTextKey,
-  resolveCardEffectTier,
 } from "../lib/card-power.ts";
 import { exportDeckToExcel } from "../lib/deck-export.ts";
 import { generateDeck } from "../lib/deck-generator.ts";
@@ -85,7 +84,14 @@ const el = {
   panelCatalog: document.getElementById("panel-catalog")!,
   panelEffects: document.getElementById("panel-effects")!,
   archetypeChips: document.getElementById("archetype-chips")!,
+  archetypeSummary: document.getElementById("archetype-summary")!,
+  btnArchetypeMenu: document.getElementById(
+    "btn-archetype-menu",
+  ) as HTMLButtonElement,
+  archetypePanel: document.getElementById("archetype-panel")!,
+  fieldArchetype: document.getElementById("field-archetype")!,
   deckToolbar: document.getElementById("deck-toolbar")!,
+  deckHead: document.getElementById("deck-head")!,
   btnAddCard: document.getElementById("btn-add-card") as HTMLButtonElement,
   fieldMonsterTipo: document.getElementById("field-monster-tipo")!,
   fieldMonsterAttr: document.getElementById("field-monster-attr")!,
@@ -211,6 +217,17 @@ function iconImg(
   return img;
 }
 
+function cardTypeIconKey(cardType: string): string | null {
+  const map: Record<string, string> = {
+    Spell: "spell",
+    Equip: "equip",
+    Trap: "trap",
+    Field: "field",
+    Ritual: "ritual",
+  };
+  return map[cardType] || null;
+}
+
 function cardMetaIcons(c: Card): HTMLElement {
   const wrap = document.createElement("div");
   wrap.className = "meta-icons";
@@ -224,6 +241,37 @@ function cardMetaIcons(c: Card): HTMLElement {
   if (rarity) wrap.appendChild(rarity);
   if (attr) wrap.appendChild(attr);
   if (tipo) wrap.appendChild(tipo);
+  return wrap;
+}
+
+/** Slot chrome: só raridade centrada. */
+function slotHeadIcons(c: Card): HTMLElement {
+  const wrap = document.createElement("div");
+  wrap.className = "slot-head";
+  const rarity = iconImg(
+    rarityIconPath(c.raridade_arquivo || c.raridade),
+    "rarity-icon",
+    c.raridade,
+  );
+  if (rarity) wrap.appendChild(rarity);
+  return wrap;
+}
+
+/** Modal header: raridade + tipo (sem atributo). */
+function modalHeadIcons(c: Card): HTMLElement {
+  const wrap = document.createElement("div");
+  wrap.className = "meta-icons modal-icons";
+  const rarity = iconImg(
+    rarityIconPath(c.raridade_arquivo || c.raridade),
+    "rarity-icon",
+    c.raridade,
+  );
+  if (rarity) wrap.appendChild(rarity);
+  const typeKey = cardTypeIconKey(c.card_type);
+  const typeIcon = typeKey
+    ? iconImg(tipoIconPath(typeKey), "tipo-icon", c.card_type)
+    : iconImg(tipoIconPath(c.icone_tipo), "tipo-icon", c.tipo || "");
+  if (typeIcon) wrap.appendChild(typeIcon);
   return wrap;
 }
 
@@ -462,20 +510,23 @@ function applyEditableToDisplay(): void {
 
 function closeAllSidePanels(): void {
   el.decksPanel.hidden = true;
-  el.pickerPanel.hidden = true;
   el.btnSavedDecks.setAttribute("aria-expanded", "false");
   syncSidePanelBackdrop();
 }
 
 function syncSidePanelBackdrop(): void {
-  const anyOpen = !el.decksPanel.hidden || !el.pickerPanel.hidden;
+  const anyOpen = !el.decksPanel.hidden;
   el.deckStage?.classList.toggle("deck-stage--panel-open", anyOpen);
   const mobile = window.matchMedia("(max-width: 720px)").matches;
   const backdrop = document.getElementById("side-panel-backdrop");
   if (backdrop) {
     backdrop.hidden = !anyOpen || !mobile;
   }
-  document.body.style.overflow = anyOpen && mobile ? "hidden" : "";
+  const pickerOpen = !el.pickerPanel.hidden;
+  document.body.style.overflow =
+    (anyOpen && mobile) || pickerOpen || !el.guide.hidden || !el.modal.hidden
+      ? "hidden"
+      : "";
 }
 
 function ensureSidePanelBackdrop(): HTMLElement {
@@ -487,7 +538,6 @@ function ensureSidePanelBackdrop(): HTMLElement {
     backdrop.hidden = true;
     backdrop.addEventListener("click", () => {
       setDecksPanelOpen(false);
-      setPickerPanelOpen(false);
     });
     document.body.appendChild(backdrop);
   }
@@ -497,6 +547,7 @@ function ensureSidePanelBackdrop(): HTMLElement {
 function setDecksPanelOpen(open: boolean): void {
   if (open) {
     closeAllSidePanels();
+    setPickerPanelOpen(false);
     el.decksPanel.hidden = false;
     el.btnSavedDecks.setAttribute("aria-expanded", "true");
   } else {
@@ -526,14 +577,11 @@ function nudgePickerImages(): void {
 
 function setPickerPanelOpen(open: boolean): void {
   if (open) {
-    ensureSidePanelBackdrop();
     closeAllSidePanels();
     el.pickerPanel.hidden = false;
     renderPicker();
     nudgePickerImages();
-    if (!window.matchMedia("(max-width: 720px)").matches) {
-      requestAnimationFrame(() => el.pickerQ.focus());
-    }
+    requestAnimationFrame(() => el.pickerQ.focus());
   } else {
     el.pickerPanel.hidden = true;
   }
@@ -550,7 +598,9 @@ function deckWrapSelector(slug: string): string {
 }
 
 function closeAllQtyPopoversDom(): void {
-  for (const pop of el.deckGrid.querySelectorAll(".qty-popover")) pop.remove();
+  for (const pop of el.deckGrid.querySelectorAll(".qty-toast, .qty-popover")) {
+    pop.remove();
+  }
   for (const wrap of el.deckGrid.querySelectorAll(".deck-slot-wrap.is-qty-open")) {
     wrap.classList.remove("is-qty-open");
     wrap
@@ -572,12 +622,12 @@ function entryForSlug(slug: string): DeckEntry | null {
 
 function buildQtyPopoverEl(card: Card, current: number): HTMLElement {
   const pop = document.createElement("div");
-  pop.className = "qty-popover";
+  pop.className = "qty-toast";
   pop.setAttribute("role", "group");
   pop.setAttribute("aria-label", "Quantidade de cópias");
 
-  const header = document.createElement("div");
-  header.className = "qty-popover-header";
+  const panel = document.createElement("div");
+  panel.className = "qty-toast-panel";
 
   const label = document.createElement("span");
   label.className = "qty-popover-label";
@@ -620,8 +670,7 @@ function buildQtyPopoverEl(card: Card, current: number): HTMLElement {
   });
 
   stepper.append(minus, value, plus);
-  header.append(label, stepper);
-  pop.appendChild(header);
+  panel.append(label, stepper);
 
   if (limit > 1) {
     const quick = document.createElement("div");
@@ -644,9 +693,13 @@ function buildQtyPopoverEl(card: Card, current: number): HTMLElement {
       });
       quick.appendChild(btn);
     }
-    pop.appendChild(quick);
+    panel.appendChild(quick);
   }
 
+  pop.appendChild(panel);
+  pop.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+  });
   return pop;
 }
 
@@ -654,12 +707,14 @@ function attachQtyPopover(wrap: HTMLElement, slug: string): void {
   const card = state.bySlug.get(slug);
   const entry = entryForSlug(slug);
   if (!card || !entry) return;
+  wrap.querySelector(".qty-toast")?.remove();
   wrap.querySelector(".qty-popover")?.remove();
   wrap.classList.add("is-qty-open");
-  wrap
-    .querySelector<HTMLElement>(".deck-slot-art")
-    ?.setAttribute("aria-expanded", "true");
-  wrap.appendChild(buildQtyPopoverEl(card, entry.copies));
+  const art = wrap.querySelector<HTMLElement>(".deck-slot-art");
+  art?.setAttribute("aria-expanded", "true");
+  const toast = buildQtyPopoverEl(card, entry.copies);
+  if (art) art.appendChild(toast);
+  else wrap.appendChild(toast);
 }
 
 function toggleQtyPopover(slug: string): void {
@@ -684,19 +739,15 @@ function updateDeckSlotDom(wrap: HTMLElement, slug: string): void {
   }
 
   let cop = wrap.querySelector<HTMLElement>(".copies");
-  if (entry.copies > 1) {
-    if (!cop) {
-      cop = document.createElement("span");
-      cop.className = "copies";
-      artBtn?.insertBefore(cop, artBtn.querySelector(".art-frame"));
-    }
-    cop.textContent = `×${entry.copies}`;
-  } else {
-    cop?.remove();
+  if (!cop) {
+    cop = document.createElement("span");
+    cop.className = "copies";
+    artBtn?.insertBefore(cop, artBtn.querySelector(".art-frame"));
   }
+  cop.textContent = `×${entry.copies}`;
 
-  const nameBtn = wrap.querySelector<HTMLElement>(".slot-name-btn");
-  if (nameBtn) nameBtn.textContent = card.nome_pt || card.nome;
+  const nameEl = wrap.querySelector<HTMLElement>(".slot-name");
+  if (nameEl) nameEl.textContent = card.nome_pt || card.nome;
 }
 
 function setCardQty(slug: string, target: number): void {
@@ -737,49 +788,28 @@ function adjustCardQty(slug: string, delta: number): void {
 function renderDeckMeta(): void {
   const deck = state.deck;
   if (!deck || !state.editableDeck) {
-    el.deckSummary.hidden = true;
+    el.deckHead.hidden = true;
     el.warnings.replaceChildren();
-    el.genMeta.textContent =
-      "Escolhe arquetípico e/ou tipo/atributo; depois gera o deck.";
+    el.genMeta.textContent = "";
     return;
   }
 
   applyEditableToDisplay();
-  el.deckSummary.hidden = false;
+  el.deckHead.hidden = false;
 
   const godsLabel =
     deck.gods_mode === "gods_3"
-      ? "deuses×3"
+      ? "3 deuses"
       : deck.gods_mode === "gods_2"
-        ? "deuses×2"
+        ? "2 deuses"
         : deck.gods_mode === "gods_1"
-          ? "deuses×1"
+          ? "1 deus"
           : "sem deuses";
-  const tipos =
-    deck.monster_tipos?.length
-      ? deck.monster_tipos
-      : deck.monster_tipo
-        ? [deck.monster_tipo]
-        : [];
-  const attrs =
-    deck.monster_atributos?.length
-      ? deck.monster_atributos
-      : deck.monster_atributo
-        ? [deck.monster_atributo]
-        : [];
+  const theme = archetypeIdsLabel(
+    deck.archetype_id ? [deck.archetype_id] : ["livre"],
+  );
   el.genMeta.textContent =
-    `${deck.archetype_id}` +
-    (tipos.length ? ` · tipo ${tipos.join("/")}` : "") +
-    (attrs.length ? ` · attr ${attrs.join("/")}` : "") +
-    (!tipos.length && !attrs.length && deck.libre_axis
-      ? ` · eixo ${deck.libre_axis}`
-      : "") +
-    ` · Tier ${deck.target_tier} · poder ${deck.total_deck_power}` +
-    (deck.include_spells === false ? " · sem magias" : "") +
-    ` · ${godsLabel} · seed ${deck.seed}` +
-    (deck.tags_used.length
-      ? ` · ${deck.tags_used.slice(0, 6).join(", ")}`
-      : "");
+    `${theme} · T${deck.target_tier} · seed ${deck.seed} · ${godsLabel}`;
 }
 
 function buildDeckSlotWrap(entry: DeckEntry, index: number): HTMLElement {
@@ -792,6 +822,14 @@ function buildDeckSlotWrap(entry: DeckEntry, index: number): HTMLElement {
 
   const slot = document.createElement("div");
   slot.className = "deck-slot";
+
+  const head = slotHeadIcons(c);
+
+  const nameEl = document.createElement("div");
+  nameEl.className = "slot-name";
+  const fullName = c.nome_pt || c.nome;
+  nameEl.textContent = fullName;
+  nameEl.title = fullName;
 
   const artBtn = document.createElement("button");
   artBtn.type = "button";
@@ -826,18 +864,15 @@ function buildDeckSlotWrap(entry: DeckEntry, index: number): HTMLElement {
     }
   });
 
-  if (entry.copies > 1) {
-    const cop = document.createElement("span");
-    cop.className = "copies";
-    cop.textContent = `×${entry.copies}`;
-    artBtn.appendChild(cop);
-  }
+  const cop = document.createElement("span");
+  cop.className = "copies";
+  cop.textContent = `×${entry.copies}`;
 
   const tier = document.createElement("span");
   tier.className = "tier-pill";
   tier.textContent = `T${c.power_tier ?? "?"}`;
 
-  artBtn.append(removeBtn, artNode(c), tier);
+  artBtn.append(cop, removeBtn, artNode(c), tier);
   artBtn.addEventListener("click", (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
@@ -851,14 +886,7 @@ function buildDeckSlotWrap(entry: DeckEntry, index: number): HTMLElement {
     openModal(c.slug);
   });
 
-  const info = document.createElement("div");
-  info.className = "slot-info";
-  const nameEl = document.createElement("div");
-  nameEl.className = "slot-name-btn";
-  nameEl.textContent = c.nome_pt || c.nome;
-  info.append(cardMetaIcons(c), nameEl);
-
-  slot.append(artBtn, info);
+  slot.append(head, nameEl, artBtn);
   wrap.appendChild(slot);
 
   if (state.qtyPopoverSlug === c.slug) {
@@ -1295,38 +1323,47 @@ function renderPicker(): void {
   const max = Math.min(list.length, 120);
   for (let i = 0; i < max; i++) {
     const c = list[i];
-    const row = document.createElement("article");
-    row.className = "picker-row";
-    row.setAttribute("role", "listitem");
+    const card = document.createElement("article");
+    card.className = "picker-card";
+    card.setAttribute("role", "listitem");
 
     const artWrap = document.createElement("div");
-    artWrap.className = "picker-row-art";
+    artWrap.className = "picker-card-art";
     artWrap.appendChild(artNode(c, { loading: "eager" }));
 
-    const info = document.createElement("div");
-    info.className = "picker-row-info";
+    const meta = document.createElement("div");
+    meta.className = "picker-card-meta";
     const name = document.createElement("p");
-    name.className = "picker-row-name";
+    name.className = "picker-card-name";
     name.textContent = c.nome_pt || c.nome;
-    const meta = document.createElement("p");
-    meta.className = "picker-row-meta";
-    meta.textContent = `${c.card_type} · ${c.raridade} · T${c.power_tier ?? "?"}`;
-    info.append(name, meta);
+    name.title = c.nome_pt || c.nome;
+    const badges = document.createElement("div");
+    badges.className = "picker-card-badges";
+    const rar = iconImg(
+      rarityIconPath(c.raridade_arquivo || c.raridade),
+      "rarity-icon",
+      c.raridade,
+    );
+    if (rar) badges.appendChild(rar);
+    const lab = document.createElement("span");
+    lab.textContent = c.raridade;
+    badges.appendChild(lab);
+    meta.append(name, badges);
 
     const addBtn = document.createElement("button");
     addBtn.type = "button";
-    addBtn.className = "btn primary";
+    addBtn.className = "btn primary picker-card-add";
     addBtn.textContent = "Adicionar";
     addBtn.addEventListener("click", () => {
       addCardFromPicker(c.slug);
     });
 
-    row.append(artWrap, info, addBtn);
-    frag.appendChild(row);
+    card.append(artWrap, meta, addBtn);
+    frag.appendChild(card);
   }
   if (list.length > max) {
     const more = document.createElement("p");
-    more.className = "seeds-status";
+    more.className = "seeds-status picker-more";
     more.textContent = `Mostrando ${max} de ${list.length}. Refina a busca.`;
     frag.appendChild(more);
   }
@@ -1491,7 +1528,9 @@ function openModal(slug: string): void {
   const c = state.bySlug.get(slug);
   if (!c) return;
 
+  setPickerPanelOpen(false);
   el.modal.hidden = false;
+  syncSidePanelBackdrop();
   el.modalArt.innerHTML = "";
   {
     const img = document.createElement("img");
@@ -1515,7 +1554,6 @@ function openModal(slug: string): void {
   }
 
   const rarityName = RARITY_LABELS[c.raridade] || c.raridade;
-  const statusClass = c.image_status === "ok" ? "status-ok" : "status-missing";
   const effect =
     c.desc_pt ||
     c.desc_en ||
@@ -1523,46 +1561,19 @@ function openModal(slug: string): void {
   const manual = c.desc_pt
     ? state.effectTiers[effectTextKey(c.desc_pt)] ?? null
     : null;
-  const effectiveTier = resolveCardEffectTier(c, manual);
   const deckPow = cardDeckPower(c, manual);
-  const body = deckBodyWeight(c);
+  const bodyW = deckBodyWeight(c);
   const effW = deckEffectWeight(c, manual);
   const rarW = deckRarityWeight(c.raridade);
 
-  const tags = (c.effect_tags || [])
-    .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
-    .join("");
-
-  const facts: Array<{ k: string; v: string; html?: boolean }> = [
+  const facts: Array<{ k: string; v: string }> = [
     { k: "Raridade", v: `${c.raridade} — ${rarityName}` },
-    { k: "Power Tier", v: String(c.power_tier ?? "—") },
-    {
-      k: "Tier efeito (efetivo)",
-      v:
-        effectiveTier == null
-          ? "—"
-          : `T${effectiveTier}${manual != null && manual !== effectiveTier
-            ? ` (base T${manual}; corpo ATK/DEF)`
-            : ""
-          }`,
-    },
-    { k: "Poder (deck)", v: String(deckPow) },
-    {
-      k: "Pesos",
-      v: `raridade ${rarW} · efeito ${effW} · corpo ${body}`,
-    },
-    { k: "Tipo de carta", v: c.card_type },
     { k: "Raça", v: c.tipo || "—" },
     { k: "Atributo", v: c.atributo || "—" },
   ];
   if (c.nivel) facts.push({ k: "Nível", v: c.nivel });
   if (c.atk) facts.push({ k: "ATK", v: c.atk });
   if (c.def) facts.push({ k: "DEF", v: c.def });
-  facts.push({
-    k: "Arte",
-    v: `<span class="${statusClass}">${escapeHtml(c.image_status)}</span>`,
-    html: true,
-  });
 
   let tierControls = "";
   if (c.has_effect && c.desc_pt && !c.effect_tags?.includes("vanilla")) {
@@ -1581,14 +1592,12 @@ function openModal(slug: string): void {
 
   el.modalBody.innerHTML = `
     <h2 id="modal-title">${escapeHtml(c.nome_pt || c.nome)}</h2>
-    <p class="slug">${escapeHtml(c.nome)} · <code>${escapeHtml(c.slug)}</code></p>
     <div class="modal-icons" id="modal-icons"></div>
-    <div class="tags">${tags || `<span class="tag">vanilla</span>`}</div>
     <dl class="facts">
       ${facts
       .map(
         (f) =>
-          `<dt>${escapeHtml(f.k)}</dt><dd>${f.html ? f.v : escapeHtml(f.v)}</dd>`,
+          `<dt>${escapeHtml(f.k)}</dt><dd>${escapeHtml(f.v)}</dd>`,
       )
       .join("")}
     </dl>
@@ -1597,9 +1606,20 @@ function openModal(slug: string): void {
       <p>${escapeHtml(effect)}</p>
       ${tierControls}
     </div>
+    <div class="modal-power">
+      <h3>Poder</h3>
+      <dl class="facts facts--power">
+        <dt>Poder da carta</dt><dd>${bodyW}</dd>
+        <dt>Poder raridade</dt><dd>${rarW}</dd>
+        <dt>Poder efeito</dt><dd>${effW}</dd>
+        <dt>Poder total</dt><dd>${deckPow}</dd>
+      </dl>
+    </div>
   `;
   const iconsMount = el.modalBody.querySelector("#modal-icons");
-  if (iconsMount) iconsMount.replaceWith(cardMetaIcons(c));
+  if (iconsMount) {
+    iconsMount.replaceWith(modalHeadIcons(c));
+  }
 
   const tierBox = el.modalBody.querySelector(".modal-effect-tier");
   if (tierBox) {
@@ -1645,16 +1665,20 @@ async function persistEffectTiersQuiet(): Promise<void> {
 
 function closeModal(): void {
   el.modal.hidden = true;
+  syncSidePanelBackdrop();
 }
 
 function openGuide(): void {
+  setPickerPanelOpen(false);
   el.guide.hidden = false;
   el.btnHelp.setAttribute("aria-expanded", "true");
+  syncSidePanelBackdrop();
 }
 
 function closeGuide(): void {
   el.guide.hidden = true;
   el.btnHelp.setAttribute("aria-expanded", "false");
+  syncSidePanelBackdrop();
 }
 
 function artNode(
@@ -1690,7 +1714,7 @@ function artNode(
 function renderDeck(): void {
   const deck = state.deck;
   if (!deck || !state.editableDeck) {
-    el.deckSummary.hidden = true;
+    el.deckHead.hidden = true;
     el.deckToolbar.hidden = true;
     el.deckEmpty.hidden = false;
     el.deckGrid.replaceChildren();
@@ -2239,50 +2263,92 @@ function fillMonsterAttrs(): void {
   renderTipoAttrMenus();
 }
 
-function setMenuOpen(kind: "tipos" | "attrs", open: boolean): void {
-  const panel = kind === "tipos" ? el.tiposPanel : el.attrsPanel;
-  const btn = kind === "tipos" ? el.btnTiposMenu : el.btnAttrsMenu;
-  panel.hidden = !open;
-  btn.setAttribute("aria-expanded", String(open));
+function setMenuOpen(
+  kind: "tipos" | "attrs" | "archetype",
+  open: boolean,
+): void {
+  const map = {
+    tipos: { panel: el.tiposPanel, btn: el.btnTiposMenu },
+    attrs: { panel: el.attrsPanel, btn: el.btnAttrsMenu },
+    archetype: { panel: el.archetypePanel, btn: el.btnArchetypeMenu },
+  } as const;
+  const cur = map[kind];
+  cur.panel.hidden = !open;
+  cur.btn.setAttribute("aria-expanded", String(open));
   if (open) {
-    const other = kind === "tipos" ? "attrs" : "tipos";
-    setMenuOpen(other, false);
+    for (const k of Object.keys(map) as Array<keyof typeof map>) {
+      if (k !== kind) {
+        map[k].panel.hidden = true;
+        map[k].btn.setAttribute("aria-expanded", "false");
+      }
+    }
   }
+}
+
+function syncArchetypeSummary(): void {
+  if (!state.archetypes) {
+    el.archetypeSummary.textContent = "Por tipo";
+    return;
+  }
+  const selected = state.archetypes.entries.filter((e) =>
+    state.selectedArchetypes.has(e.id),
+  );
+  if (!selected.length || selected.every((e) => e.livre)) {
+    el.archetypeSummary.textContent = "Por tipo";
+    return;
+  }
+  const labels = selected
+    .filter((e) => !e.livre)
+    .map((e) => e.label);
+  fillMenuSummary(el.archetypeSummary, labels, () => null);
 }
 
 function renderArchetypeChips(): void {
   if (!state.archetypes) return;
   el.archetypeChips.innerHTML = "";
+  el.archetypeChips.classList.add("menu-dd-options--cards");
   for (const e of state.archetypes.entries) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "chip";
-    btn.textContent = e.livre ? "Por tipo" : e.label;
-    btn.dataset.id = e.id;
-    btn.setAttribute(
-      "aria-pressed",
-      state.selectedArchetypes.has(e.id) ? "true" : "false",
-    );
-    btn.addEventListener("click", () => {
+    const label = document.createElement("label");
+    label.className = "menu-check menu-check--card";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = e.id;
+    input.checked = state.selectedArchetypes.has(e.id);
+    input.addEventListener("change", () => {
       if (e.livre) {
         state.selectedArchetypes.clear();
         state.selectedArchetypes.add("livre");
       } else {
         state.selectedArchetypes.delete("livre");
-        if (state.selectedArchetypes.has(e.id)) {
+        if (input.checked) state.selectedArchetypes.add(e.id);
+        else {
           state.selectedArchetypes.delete(e.id);
           if (state.selectedArchetypes.size === 0) {
             state.selectedArchetypes.add("livre");
           }
-        } else {
-          state.selectedArchetypes.add(e.id);
         }
       }
       renderArchetypeChips();
+      syncArchetypeSummary();
       persistUi();
     });
-    el.archetypeChips.appendChild(btn);
+    const face = document.createElement("span");
+    face.className = "menu-check-face";
+    const text = document.createElement("span");
+    text.className = "menu-check-label";
+    text.textContent = e.livre ? "Por tipo" : e.label;
+    face.appendChild(text);
+    label.append(input, face);
+    el.archetypeChips.appendChild(label);
   }
+  syncArchetypeSummary();
+}
+
+function ensureArchetypeSelection(): void {
+  if (state.selectedArchetypes.size === 0) {
+    state.selectedArchetypes.add("livre");
+  }
+  renderArchetypeChips();
 }
 
 function fillArchetypes(): void {
@@ -2540,11 +2606,16 @@ async function boot(): Promise<void> {
     ev.stopPropagation();
     setMenuOpen("attrs", el.attrsPanel.hidden);
   });
+  el.btnArchetypeMenu.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    setMenuOpen("archetype", el.archetypePanel.hidden);
+  });
   document.addEventListener("click", (ev) => {
     const t = ev.target;
     if (!(t instanceof Element)) return;
     if (!t.closest("#field-monster-tipo")) setMenuOpen("tipos", false);
     if (!t.closest("#field-monster-attr")) setMenuOpen("attrs", false);
+    if (!t.closest("#field-archetype")) setMenuOpen("archetype", false);
   });
   el.tier.addEventListener("change", () => persistUi());
   el.godsMode.addEventListener("change", () => persistUi());
@@ -2567,6 +2638,9 @@ async function boot(): Promise<void> {
   el.btnExportDeck.addEventListener("click", () => exportCurrentDeck());
   el.btnAddCard.addEventListener("click", () => openPickerPanel());
   el.btnClosePicker.addEventListener("click", () => setPickerPanelOpen(false));
+  document.getElementById("picker-backdrop")?.addEventListener("click", () => {
+    setPickerPanelOpen(false);
+  });
   el.pickerQ.addEventListener("input", () => {
     state.pickerQ = el.pickerQ.value;
     renderPicker();
@@ -2606,6 +2680,7 @@ async function boot(): Promise<void> {
     }
     setMenuOpen("tipos", false);
     setMenuOpen("attrs", false);
+    setMenuOpen("archetype", false);
     if (!el.decksPanel.hidden) setDecksPanelOpen(false);
     if (!el.pickerPanel.hidden) setPickerPanelOpen(false);
     if (state.qtyPopoverSlug) closeQtyPopover();

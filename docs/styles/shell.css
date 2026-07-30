@@ -138,10 +138,40 @@
   gap: 0.55rem 0.75rem;
 }
 
-.toolbar-row--archetype {
-  margin-bottom: 0.65rem;
-  padding-bottom: 0.65rem;
+.toolbar-row--pickers {
+  margin-bottom: 0.55rem;
+  padding-bottom: 0.55rem;
   border-bottom: 1px solid rgba(184, 146, 63, 0.1);
+}
+
+.toolbar-row--pickers .menu-dd {
+  flex: 1 1 9rem;
+}
+
+.toolbar-row--settings {
+  align-items: flex-end;
+  margin-bottom: 0.55rem;
+}
+
+.toolbar-row--actions {
+  gap: 0.45rem;
+}
+
+.btn-generate {
+  min-width: 9.5rem;
+  animation: generatePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes generatePulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(184, 146, 63, 0.28);
+  }
+
+  50% {
+    box-shadow: 0 0 0 6px rgba(184, 146, 63, 0);
+  }
 }
 
 .toolbar-label,
@@ -161,15 +191,12 @@
   max-width: 100%;
   padding-bottom: 0.15rem;
   scrollbar-width: thin;
+  scrollbar-color: var(--gold) var(--bg1);
 }
 
 .chips--scroll .chip {
   flex: 0 0 auto;
   white-space: nowrap;
-}
-
-.toolbar-row--controls {
-  align-items: flex-end;
 }
 
 .toolbar-actions {
@@ -272,12 +299,13 @@
 .modal-icons {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  margin: 0.35rem 0 0.6rem;
+  justify-content: flex-start;
+  gap: 0.65rem;
+  margin: 0.35rem 0 0.75rem;
 }
 
 .modal-icons img {
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 2.35rem;
+  height: 2.35rem;
   object-fit: contain;
 }

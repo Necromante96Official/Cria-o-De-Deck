@@ -73,6 +73,10 @@ select {
   font: inherit;
 }
 
+select {
+  color-scheme: dark;
+}
+
 @keyframes fadeUp {
   from {
     opacity: 0;

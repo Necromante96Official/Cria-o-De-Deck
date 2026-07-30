@@ -61,10 +61,8 @@
       "id": "blue_eyes",
       "label": "Blue-Eyes",
       "match": [
-        "blue-eyes",
-        "blue_eyes",
-        "blue eyes",
-        "kaibaman"
+        "kaibaman",
+        "white stone of legend"
       ],
       "seed_slugs": [
         "blue-eyes_white_dragon",
@@ -72,7 +70,8 @@
         "blue-eyes_shining_dragon",
         "blue-eyes_twin_burst_dragon",
         "blue-eyes_chaos_max_dragon",
-        "kaibaman"
+        "kaibaman",
+        "the_white_stone_of_legend"
       ],
       "synergy_tipos": [
         "Dragon"
@@ -80,6 +79,29 @@
       "support_slugs": [
         "kaibaman"
       ]
+    },
+    {
+      "id": "blue_eyes_corrompido",
+      "label": "Blue-Eyes Corrompido",
+      "match": [
+        "blue-eyes corrupted",
+        "blue-eyes_corrupted",
+        "corrupted blue-eyes",
+        "blue-eyes corrompido",
+        "evil swords of dark light"
+      ],
+      "seed_slugs": [
+        "blue-eyes_corrupted_dragon",
+        "blue-eyes_ultimate_corrupted_dragon",
+        "blue-eyes_twin_corrupted_burst_dragon",
+        "blue-eyes_corrupted_chaos_max_dragon",
+        "blue-eyes_darkness_corrupted_dragon",
+        "evil_swords_of_dark_light"
+      ],
+      "synergy_tipos": [
+        "Dragon"
+      ],
+      "support_slugs": []
     },
     {
       "id": "dark_magician",

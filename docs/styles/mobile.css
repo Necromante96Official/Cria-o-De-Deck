@@ -1,10 +1,6 @@
 /* Responsive shell */
 
 @media (max-width: 1100px) {
-  .deck-summary {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .toolbar-actions {
     width: 100%;
     margin-left: 0;
@@ -79,12 +75,12 @@
     display: block;
   }
 
-  .toolbar-row--archetype {
+  .toolbar-row--pickers {
     margin-bottom: 0.5rem;
     padding-bottom: 0.5rem;
   }
 
-  .toolbar-row--controls {
+  .toolbar-row--settings {
     align-items: stretch;
   }
 
@@ -95,8 +91,12 @@
     min-width: 0;
   }
 
+  .toolbar-row--actions .btn-generate {
+    flex: 1 1 100%;
+  }
+
   .deck-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem;
   }
 
   .deck-board {

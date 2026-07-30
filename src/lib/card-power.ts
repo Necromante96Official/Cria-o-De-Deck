@@ -21,23 +21,6 @@ export function deckRarityWeight(raridade: string): number {
   }
 }
 
-/**
- * Peso de corpo (mandante = ATK). Não-monstro = 0.
- * ≤1000→1, 1001–1600→2, 1601–2000→3, 2001–2500→4,
- * 2501–3500→5, 3501–4000→6, ≥4001→7
- */
-export function deckBodyWeight(card: Card): number {
-  if (card.card_type !== "Monster") return 0;
-  const atk = Number.parseInt(card.atk || "0", 10) || 0;
-  if (atk >= 4001) return 7;
-  if (atk >= 3501) return 6;
-  if (atk >= 2501) return 5;
-  if (atk >= 2001) return 4;
-  if (atk >= 1601) return 3;
-  if (atk >= 1001) return 2;
-  return 1;
-}
-
 /** ATK/DEF relevantes para gate de combate T5 */
 export function combatStats(card: Card): { atk: number; def: number; peak: number } {
   const atk = Number.parseInt(card.atk || "0", 10) || 0;
@@ -46,8 +29,25 @@ export function combatStats(card: Card): { atk: number; def: number; peak: numbe
 }
 
 /**
+ * Peso de corpo: max(ATK, DEF). Não-monstro = 0.
+ * ≤1000→1, 1001–1600→2, 1601–2000→3, 2001–2500→4,
+ * 2501–3500→5, 3501–4000→6, ≥4001→7
+ */
+export function deckBodyWeight(card: Card): number {
+  if (card.card_type !== "Monster") return 0;
+  const peak = combatStats(card).peak;
+  if (peak >= 4001) return 7;
+  if (peak >= 3501) return 6;
+  if (peak >= 2501) return 5;
+  if (peak >= 2001) return 4;
+  if (peak >= 1601) return 3;
+  if (peak >= 1001) return 2;
+  return 1;
+}
+
+/**
  * Corpo suficiente para efeitos de pressão (direto, multiataque, etc.) contarem como T5.
- * ATK ≥ 2000 ou DEF ≥ 2000 (ou corpo ATK faixa ≥4).
+ * ATK ≥ 2000 ou DEF ≥ 2000 (ou corpo faixa ≥4).
  */
 export function bodyQualifiesForCombatT5(card: Card): boolean {
   if (card.card_type !== "Monster") return true;

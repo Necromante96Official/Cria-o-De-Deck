@@ -2,8 +2,8 @@
   "gerado_de": "Data/cartas_runtime.json",
   "versao": "1785279144",
   "fonte": "data/source/catalogo.json",
-  "gerado_em": "2026-07-30T01:04:03.252Z",
-  "total": 1017,
+  "gerado_em": "2026-07-30T19:56:25.153Z",
+  "total": 1023,
   "cartas": [
     {
       "slug": "30000-year_white_turtle",
@@ -27,9 +27,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 4,
+      "power_tier": 2,
+      "card_power": 6
     },
     {
       "slug": "7_colored_fish",
@@ -703,9 +703,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "ancient_tool",
@@ -755,9 +755,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "angelwitch",
@@ -918,9 +918,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "aqua_snake",
@@ -1198,9 +1198,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "armaill",
@@ -1224,9 +1224,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "armed_dragon_lv10",
@@ -1418,9 +1418,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "armored_starfish",
@@ -1444,9 +1444,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "armored_zombie",
@@ -1793,9 +1793,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "basic_insect",
@@ -1873,9 +1873,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 1,
-      "power_tier": 1,
-      "card_power": 3
+      "body_weight": 4,
+      "power_tier": 2,
+      "card_power": 6
     },
     {
       "slug": "battle_ox",
@@ -2170,9 +2170,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "beautiful_beast_trainer",
@@ -2280,10 +2280,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 2,
-      "body_weight": 1,
-      "power_tier": 2,
+      "body_weight": 3,
+      "power_tier": 3,
       "effect_tier_manual": 3,
-      "card_power": 4
+      "card_power": 6
     },
     {
       "slug": "behegon",
@@ -2335,9 +2335,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "bickuribox",
@@ -2471,9 +2471,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "bio_plant",
@@ -2497,9 +2497,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "black_dragons_chick",
@@ -2956,9 +2956,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 4
     },
     {
       "slug": "blue-eyes_chaos_max_dragon",
@@ -3127,6 +3127,173 @@
       "body_weight": 5,
       "power_tier": 5,
       "card_power": 9
+    },
+    {
+      "slug": "blue-eyes_corrupted_dragon",
+      "nome": "Blue-Eyes Corrupted Dragon",
+      "nome_pt": "Blue-Eyes Corrupted Dragon",
+      "card_type": "Monster",
+      "tipo": "Dragon",
+      "atributo": "DARK",
+      "raridade": "UR",
+      "raridade_arquivo": "UR",
+      "has_effect": true,
+      "image": "assets/cartas_grande/blue-eyes_corrupted_dragon.webp",
+      "image_status": "ok",
+      "icone_atributo": "DARK",
+      "icone_tipo": "dragon",
+      "nivel": "9",
+      "atk": "3200",
+      "def": "2800",
+      "desc_pt": "EFEITO: Enquanto esta carta estiver com a face para cima no campo, reduza pela metade o ATK de todos os monstros do oponente que não sejam do Tipo Dragão. Esta carta sempre recebe dano perfurante do oponente.",
+      "desc_en": "EFFECT: While this card is face-up on the field, halve the ATK of all your opponent's non-Dragon-Type monsters. This card always takes piercing damage from your opponent.",
+      "effect_tags": [
+        "board_wipe"
+      ],
+      "effect_weight": 5,
+      "rarity_weight": 4,
+      "body_weight": 5,
+      "power_tier": 5,
+      "card_power": 12
+    },
+    {
+      "slug": "blue-eyes_ultimate_corrupted_dragon",
+      "nome": "Blue-Eyes Ultimate Corrupted Dragon",
+      "nome_pt": "Blue-Eyes Ultimate Corrupted Dragon",
+      "card_type": "Monster",
+      "tipo": "Dragon",
+      "atributo": "DARK",
+      "raridade": "UR",
+      "raridade_arquivo": "UR",
+      "has_effect": true,
+      "image": "assets/cartas_grande/blue-eyes_ultimate_corrupted_dragon.webp",
+      "image_status": "ok",
+      "icone_atributo": "DARK",
+      "icone_tipo": "dragon",
+      "nivel": "12",
+      "atk": "4700",
+      "def": "3700",
+      "desc_pt": "EFEITO: Quando esta carta seria enviada ao Cemitério, você pode descartar um Dragão Blue-Eyes Corrompido ou um Blue-Eyes White Dragon da sua mão em vez disso. Aumente seu ATK e DEF em 500 pontos cada vez que fizer isso. Se esta carta em Posição de Defesa for atacada por um monstro com ATK maior que a DEF desta carta, você recebe o dano de batalha que normalmente não receberia.",
+      "desc_en": "EFFECT: When this card would be sent to the Graveyard, you can discard a Corrupted Blue-Eyes Dragon or a Blue-Eyes White Dragon from your hand instead. Increase its ATK and DEF by 500 points each time you do this. If this card in Defense Position is attacked by a monster with higher ATK than this card's DEF, you take the battle damage you normally would not have taken.",
+      "effect_tags": [
+        "soft_effect"
+      ],
+      "effect_weight": 2,
+      "rarity_weight": 4,
+      "body_weight": 7,
+      "power_tier": 5,
+      "card_power": 12
+    },
+    {
+      "slug": "blue-eyes_twin_corrupted_burst_dragon",
+      "nome": "Blue-Eyes Twin Corrupted Burst-Dragon",
+      "nome_pt": "Blue-Eyes Twin Corrupted Burst-Dragon",
+      "card_type": "Monster",
+      "tipo": "Dragon",
+      "atributo": "DARK",
+      "raridade": "UR",
+      "raridade_arquivo": "UR",
+      "has_effect": true,
+      "image": "assets/cartas_grande/blue-eyes_twin_corrupted_burst_dragon.webp",
+      "image_status": "ok",
+      "icone_atributo": "DARK",
+      "icone_tipo": "dragon",
+      "nivel": "10",
+      "atk": "3200",
+      "def": "2800",
+      "desc_pt": "EFEITO: Esta carta pode atacar duas vezes por turno. Quando esta carta destruir um monstro do oponente em batalha, cause dano ao oponente igual à metade da DEF original desse monstro. Enquanto estiver em Posição de Defesa, esta carta recebe dano de batalha perfurante dos ataques do oponente.",
+      "desc_en": "EFFECT: This card can attack twice per turn. When this card destroys an opponent's monster by battle, inflict damage to your opponent equal to half that monster's original DEF. While in Defense Position, this card takes piercing battle damage from your opponent's attacks.",
+      "effect_tags": [
+        "multi_attack"
+      ],
+      "effect_weight": 5,
+      "rarity_weight": 4,
+      "body_weight": 5,
+      "power_tier": 5,
+      "card_power": 12
+    },
+    {
+      "slug": "blue-eyes_corrupted_chaos_max_dragon",
+      "nome": "Blue-Eyes Corrupted Chaos Max Dragon",
+      "nome_pt": "Blue-Eyes Corrupted Chaos Max Dragon",
+      "card_type": "Monster",
+      "tipo": "Dragon",
+      "atributo": "DARK",
+      "raridade": "UR",
+      "raridade_arquivo": "UR",
+      "has_effect": true,
+      "image": "assets/cartas_grande/blue-eyes_corrupted_chaos_max_dragon.webp",
+      "image_status": "ok",
+      "icone_atributo": "DARK",
+      "icone_tipo": "dragon",
+      "nivel": "10",
+      "atk": "4200",
+      "def": "1000",
+      "desc_pt": "EFEITO: Quando esta carta atacar um monstro em Posição de Defesa, cause dano de batalha perfurante dobrado e depois ganhe LP igual à metade do dano causado. Enquanto esta carta estiver em Posição de Defesa, você recebe dano de batalha perfurante dos ataques do oponente.",
+      "desc_en": "EFFECT: When this card attacks a Defense Position monster, inflict double piercing battle damage, then gain LP equal to half the damage inflicted. While this card is in Defense Position, you take piercing battle damage from your opponent's attacks.",
+      "effect_tags": [
+        "explosive_equip"
+      ],
+      "effect_weight": 4,
+      "rarity_weight": 4,
+      "body_weight": 7,
+      "power_tier": 5,
+      "card_power": 13
+    },
+    {
+      "slug": "blue-eyes_darkness_corrupted_dragon",
+      "nome": "Blue-Eyes Darkness Corrupted Dragon",
+      "nome_pt": "Blue-Eyes Darkness Corrupted Dragon",
+      "card_type": "Monster",
+      "tipo": "Dragon",
+      "atributo": "DARK",
+      "raridade": "UR",
+      "raridade_arquivo": "UR",
+      "has_effect": true,
+      "image": "assets/cartas_grande/blue-eyes_darkness_corrupted_dragon.webp",
+      "image_status": "ok",
+      "icone_atributo": "DARK",
+      "icone_tipo": "dragon",
+      "nivel": "9",
+      "atk": "3300",
+      "def": "2700",
+      "desc_pt": "EFEITO: Quando esta carta for Invocada, ela ganha 650 de ATK e DEF para cada \"Blue-Eyes Corrupted Dragon\" na sua mão e no seu Deck. Ela não é afetada por Cards de Armadilha. Enquanto esta carta estiver em Posição de Defesa, ela recebe dano de batalha perfurante dos ataques do oponente.",
+      "desc_en": "EFFECT: When this card is Summoned, it gains 650 ATK and DEF for each \"Blue-Eyes Corrupted Dragon\" in your hand and Deck. It is unaffected by Trap Cards. While this card is in Defense Position, it takes piercing battle damage from your opponent's attacks.",
+      "effect_tags": [
+        "attack_boost",
+        "requires_name:blue_eyes",
+        "strong_immunity"
+      ],
+      "effect_weight": 5,
+      "rarity_weight": 4,
+      "body_weight": 5,
+      "power_tier": 5,
+      "card_power": 12
+    },
+    {
+      "slug": "evil_swords_of_dark_light",
+      "nome": "Evil Swords of Dark Light",
+      "nome_pt": "Evil Swords of Dark Light",
+      "card_type": "Spell",
+      "tipo": "Spell",
+      "atributo": "Spell",
+      "raridade": "UR",
+      "raridade_arquivo": "UR",
+      "has_effect": true,
+      "image": "assets/cartas_grande/evil_swords_of_dark_light.webp",
+      "image_status": "ok",
+      "icone_atributo": "SPELL",
+      "icone_tipo": "spell",
+      "desc_pt": "EFEITO: Durante 3 turnos, sempre que o oponente declarar um ataque, ele deve pagar LP igual ao ATK original do monstro atacante. Este efeito aplica-se mesmo a monstros não afetados por efeitos de Magia.",
+      "desc_en": "EFFECT: For 3 turns, whenever your opponent declares an attack, they must pay LP equal to the attacking monster's original ATK. This effect applies even to monsters unaffected by Spell effects.",
+      "effect_tags": [
+        "strong_immunity"
+      ],
+      "effect_weight": 5,
+      "rarity_weight": 4,
+      "body_weight": 0,
+      "power_tier": 5,
+      "card_power": 7
     },
     {
       "slug": "blue-winged_crown",
@@ -3334,9 +3501,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 4,
+      "power_tier": 2,
+      "card_power": 6
     },
     {
       "slug": "bracchio-raidus",
@@ -3580,9 +3747,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 3,
-      "body_weight": 2,
+      "body_weight": 5,
       "power_tier": 2,
-      "card_power": 5
+      "card_power": 8
     },
     {
       "slug": "candle_of_fate",
@@ -3661,10 +3828,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 3,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 4,
       "effect_tier_manual": 3,
-      "card_power": 5
+      "card_power": 7
     },
     {
       "slug": "catapult_turtle",
@@ -3690,10 +3857,10 @@
       ],
       "effect_weight": 5,
       "rarity_weight": 3,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 2,
       "effect_tier_manual": 5,
-      "card_power": 7
+      "card_power": 9
     },
     {
       "slug": "celtic_guardian",
@@ -4081,9 +4248,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 4
     },
     {
       "slug": "command_knight",
@@ -4110,10 +4277,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 3,
-      "body_weight": 2,
+      "body_weight": 3,
       "power_tier": 4,
       "effect_tier_manual": 3,
-      "card_power": 6
+      "card_power": 7
     },
     {
       "slug": "copycat",
@@ -4577,10 +4744,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 3,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 3,
       "effect_tier_manual": 3,
-      "card_power": 5
+      "card_power": 7
     },
     {
       "slug": "cyber_commander",
@@ -4801,9 +4968,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 2,
+      "body_weight": 3,
       "power_tier": 1,
-      "card_power": 3
+      "card_power": 4
     },
     {
       "slug": "cyber_soldier_of_darkworld",
@@ -5076,9 +5243,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "dark_assailant",
@@ -6075,9 +6242,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 3,
-      "body_weight": 2,
+      "body_weight": 3,
       "power_tier": 2,
-      "card_power": 5
+      "card_power": 6
     },
     {
       "slug": "des_frog",
@@ -6503,9 +6670,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "dokurorider",
@@ -6692,9 +6859,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 4
     },
     {
       "slug": "dragon_seeker",
@@ -7314,9 +7481,9 @@
       ],
       "effect_weight": 4,
       "rarity_weight": 2,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 3,
-      "card_power": 5
+      "card_power": 6
     },
     {
       "slug": "elemental_hero_burstinatrix",
@@ -7370,9 +7537,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 4
     },
     {
       "slug": "elemental_hero_darkbright",
@@ -7541,9 +7708,9 @@
       ],
       "effect_weight": 5,
       "rarity_weight": 3,
-      "body_weight": 3,
+      "body_weight": 5,
       "power_tier": 4,
-      "card_power": 9
+      "card_power": 11
     },
     {
       "slug": "elemental_hero_necroid_shaman",
@@ -7597,9 +7764,9 @@
       ],
       "effect_weight": 2,
       "rarity_weight": 2,
-      "body_weight": 2,
+      "body_weight": 3,
       "power_tier": 2,
-      "card_power": 5
+      "card_power": 6
     },
     {
       "slug": "elemental_hero_phoenix_enforcer",
@@ -7710,9 +7877,9 @@
       ],
       "effect_weight": 5,
       "rarity_weight": 2,
-      "body_weight": 3,
+      "body_weight": 4,
       "power_tier": 4,
-      "card_power": 8
+      "card_power": 9
     },
     {
       "slug": "elemental_hero_shining_flare_wingman",
@@ -7908,9 +8075,9 @@
       ],
       "effect_weight": 4,
       "rarity_weight": 2,
-      "body_weight": 3,
+      "body_weight": 4,
       "power_tier": 4,
-      "card_power": 7
+      "card_power": 8
     },
     {
       "slug": "elemental_hero_wildedge",
@@ -8292,10 +8459,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 2,
-      "body_weight": 1,
-      "power_tier": 2,
+      "body_weight": 3,
+      "power_tier": 3,
       "effect_tier_manual": 3,
-      "card_power": 4
+      "card_power": 6
     },
     {
       "slug": "evocator_chevalier",
@@ -8968,10 +9135,10 @@
       ],
       "effect_weight": 5,
       "rarity_weight": 3,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 4,
       "effect_tier_manual": 5,
-      "card_power": 6
+      "card_power": 7
     },
     {
       "slug": "firegrass",
@@ -10095,9 +10262,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "gazelle_the_king_of_mythical_beasts",
@@ -10419,9 +10586,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "giant_turtle_who_feeds_on_flames",
@@ -10445,9 +10612,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "giga_gagagigo",
@@ -10831,9 +10998,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "gorgon_egg",
@@ -10857,9 +11024,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "grappler",
@@ -11045,9 +11212,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "greenkappa",
@@ -11203,10 +11370,10 @@
       ],
       "effect_weight": 4,
       "rarity_weight": 3,
-      "body_weight": 3,
+      "body_weight": 4,
       "power_tier": 4,
       "effect_tier_manual": 4,
-      "card_power": 8
+      "card_power": 9
     },
     {
       "slug": "guardian_of_the_labyrinth",
@@ -11230,9 +11397,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "guardian_of_the_sea",
@@ -11437,9 +11604,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "harpie_lady",
@@ -11493,10 +11660,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 4,
-      "body_weight": 3,
+      "body_weight": 4,
       "power_tier": 4,
       "effect_tier_manual": 3,
-      "card_power": 8
+      "card_power": 9
     },
     {
       "slug": "harpies_feather_duster",
@@ -11546,9 +11713,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 3,
-      "body_weight": 3,
+      "body_weight": 4,
       "power_tier": 2,
-      "card_power": 6
+      "card_power": 7
     },
     {
       "slug": "hercules_beetle",
@@ -11572,9 +11739,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "hero_barrier",
@@ -12206,9 +12373,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 1,
-      "power_tier": 1,
-      "card_power": 3
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "humanoid_worm_drake",
@@ -12341,9 +12508,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "hyosube",
@@ -12445,9 +12612,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 4,
+      "power_tier": 2,
+      "card_power": 6
     },
     {
       "slug": "infernal_flame_emperor",
@@ -12532,10 +12699,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 3,
-      "body_weight": 2,
+      "body_weight": 3,
       "power_tier": 2,
       "effect_tier_manual": 3,
-      "card_power": 6
+      "card_power": 7
     },
     {
       "slug": "inferno_fire_blast",
@@ -12641,9 +12808,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "invader_of_the_throne",
@@ -12667,9 +12834,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "invigoration",
@@ -12773,10 +12940,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 4,
-      "body_weight": 4,
-      "power_tier": 4,
+      "body_weight": 5,
+      "power_tier": 5,
       "effect_tier_manual": 3,
-      "card_power": 9
+      "card_power": 10
     },
     {
       "slug": "jellyfish",
@@ -12910,9 +13077,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "judge_man",
@@ -13806,9 +13973,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "kunai_with_chain",
@@ -14018,9 +14185,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "labyrinth_tank",
@@ -14072,9 +14239,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 1,
-      "power_tier": 1,
-      "card_power": 3
+      "body_weight": 5,
+      "power_tier": 2,
+      "card_power": 7
     },
     {
       "slug": "lady_of_faith",
@@ -14259,9 +14426,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "lava_golem",
@@ -14749,10 +14916,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 3,
-      "body_weight": 2,
+      "body_weight": 3,
       "power_tier": 4,
       "effect_tier_manual": 3,
-      "card_power": 6
+      "card_power": 7
     },
     {
       "slug": "living_vase",
@@ -14776,9 +14943,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "lord_gaia_the_fierce_knight",
@@ -14971,9 +15138,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "m-warrior_1",
@@ -15900,9 +16067,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "master_expert",
@@ -16329,9 +16496,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "megazowler",
@@ -16489,9 +16656,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "metal_guardian",
@@ -16515,9 +16682,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 4,
+      "power_tier": 2,
+      "card_power": 6
     },
     {
       "slug": "metalmorph",
@@ -16767,10 +16934,10 @@
       ],
       "effect_weight": 4,
       "rarity_weight": 4,
-      "body_weight": 3,
+      "body_weight": 4,
       "power_tier": 4,
       "effect_tier_manual": 4,
-      "card_power": 9
+      "card_power": 10
     },
     {
       "slug": "millennium_shield",
@@ -16794,9 +16961,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 1,
-      "power_tier": 1,
-      "card_power": 3
+      "body_weight": 5,
+      "power_tier": 2,
+      "card_power": 7
     },
     {
       "slug": "milus_radiant",
@@ -16874,10 +17041,10 @@
       ],
       "effect_weight": 5,
       "rarity_weight": 3,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 4,
       "effect_tier_manual": 5,
-      "card_power": 6
+      "card_power": 8
     },
     {
       "slug": "minomushi_warrior",
@@ -17455,9 +17622,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "mystery_hand",
@@ -17727,9 +17894,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 4
     },
     {
       "slug": "mystical_moon",
@@ -18426,9 +18593,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "ogre_of_the_black_shadow",
@@ -18504,9 +18671,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "ooguchi",
@@ -18855,9 +19022,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 2,
+      "body_weight": 3,
       "power_tier": 1,
-      "card_power": 3
+      "card_power": 4
     },
     {
       "slug": "peacock",
@@ -19313,9 +19480,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 4
     },
     {
       "slug": "princess_of_tsurugi",
@@ -19391,9 +19558,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "proto-cyber_dragon",
@@ -19472,9 +19639,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 3,
-      "body_weight": 3,
+      "body_weight": 4,
       "power_tier": 2,
-      "card_power": 6
+      "card_power": 7
     },
     {
       "slug": "pumpking_the_king_of_ghosts",
@@ -19556,9 +19723,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "queen_of_autumn_leaves",
@@ -19773,9 +19940,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "raise_body_heat",
@@ -19882,10 +20049,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 3,
-      "body_weight": 2,
+      "body_weight": 3,
       "power_tier": 2,
       "effect_tier_manual": 3,
-      "card_power": 6
+      "card_power": 7
     },
     {
       "slug": "red_medicine",
@@ -20761,9 +20928,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 3,
-      "body_weight": 2,
+      "body_weight": 3,
       "power_tier": 2,
-      "card_power": 5
+      "card_power": 6
     },
     {
       "slug": "rock_bombardment",
@@ -20815,9 +20982,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "rock_ogre_grotto_2",
@@ -20841,9 +21008,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "rock_spirit",
@@ -21033,9 +21200,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 3,
-      "body_weight": 3,
+      "body_weight": 4,
       "power_tier": 2,
-      "card_power": 6
+      "card_power": 7
     },
     {
       "slug": "ruddy_rose_dragon",
@@ -21224,9 +21391,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "sakuretsu_armor",
@@ -21815,9 +21982,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "shrink",
@@ -22393,9 +22560,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 4
     },
     {
       "slug": "slifer_the_sky_dragon",
@@ -22451,9 +22618,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "sogen",
@@ -22728,10 +22895,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 3,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 4,
       "effect_tier_manual": 3,
-      "card_power": 5
+      "card_power": 6
     },
     {
       "slug": "sparks",
@@ -22837,9 +23004,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "spike_seadra",
@@ -22889,9 +23056,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "spirit_illusion",
@@ -22998,9 +23165,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 4
     },
     {
       "slug": "spirit_of_the_mountain",
@@ -23024,9 +23191,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "spirit_of_the_winds",
@@ -23128,9 +23295,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "steel_ogre_grotto_2",
@@ -23156,9 +23323,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 3,
+      "body_weight": 4,
       "power_tier": 1,
-      "card_power": 4
+      "card_power": 5
     },
     {
       "slug": "steel_scorpion",
@@ -23234,9 +23401,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "stone_d",
@@ -23260,9 +23427,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 3,
-      "body_weight": 3,
+      "body_weight": 4,
       "power_tier": 2,
-      "card_power": 6
+      "card_power": 7
     },
     {
       "slug": "stone_ghost",
@@ -23340,10 +23507,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 2,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 2,
       "effect_tier_manual": 3,
-      "card_power": 4
+      "card_power": 6
     },
     {
       "slug": "stop_defense",
@@ -23699,9 +23866,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 3,
+      "body_weight": 4,
       "power_tier": 2,
-      "card_power": 5
+      "card_power": 6
     },
     {
       "slug": "sword_of_dark_destruction",
@@ -23835,9 +24002,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "swordstalker",
@@ -24072,9 +24239,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "tenderness",
@@ -24098,9 +24265,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "tentacle_plant",
@@ -24472,9 +24639,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "the_masked_beast",
@@ -25019,9 +25186,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "tomozaurus",
@@ -25097,9 +25264,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "toon_black_luster_soldier",
@@ -25230,9 +25397,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "treeborn_frog",
@@ -25312,9 +25479,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "tri-horned_dragon",
@@ -25470,9 +25637,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "turu-purun",
@@ -26240,10 +26407,10 @@
       ],
       "effect_weight": 4,
       "rarity_weight": 4,
-      "body_weight": 2,
+      "body_weight": 5,
       "power_tier": 5,
       "effect_tier_manual": 4,
-      "card_power": 8
+      "card_power": 11
     },
     {
       "slug": "wall_of_illusion",
@@ -26269,10 +26436,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 3,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 2,
       "effect_tier_manual": 3,
-      "card_power": 5
+      "card_power": 7
     },
     {
       "slug": "warrior_elimination",
@@ -26530,9 +26697,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "wetha",
@@ -26640,10 +26807,10 @@
       ],
       "effect_weight": 4,
       "rarity_weight": 2,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 3,
       "effect_tier_manual": 4,
-      "card_power": 5
+      "card_power": 6
     },
     {
       "slug": "white_dolphin",
@@ -26771,9 +26938,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "windstorm_of_etaqua",
@@ -26849,9 +27016,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "winged_cleaver",
@@ -26953,9 +27120,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "winged_trumpeter",
@@ -27110,9 +27277,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "wolf",
@@ -27162,9 +27329,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "wood_remains",
@@ -27266,9 +27433,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 3,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 4
     },
     {
       "slug": "yaiba_robo",
@@ -27292,9 +27459,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 1,
-      "body_weight": 1,
+      "body_weight": 2,
       "power_tier": 1,
-      "card_power": 2
+      "card_power": 3
     },
     {
       "slug": "yamadron",
@@ -27320,10 +27487,10 @@
       ],
       "effect_weight": 3,
       "rarity_weight": 3,
-      "body_weight": 2,
+      "body_weight": 3,
       "power_tier": 3,
       "effect_tier_manual": 3,
-      "card_power": 6
+      "card_power": 7
     },
     {
       "slug": "yamatano_dragon_scroll",
@@ -27478,9 +27645,9 @@
       ],
       "effect_weight": 1,
       "rarity_weight": 2,
-      "body_weight": 2,
-      "power_tier": 1,
-      "card_power": 4
+      "body_weight": 3,
+      "power_tier": 2,
+      "card_power": 5
     },
     {
       "slug": "zarigun",
@@ -27644,10 +27811,10 @@
       ],
       "effect_weight": 5,
       "rarity_weight": 4,
-      "body_weight": 6,
+      "body_weight": 7,
       "power_tier": 5,
       "effect_tier_manual": 5,
-      "card_power": 13
+      "card_power": 14
     }
   ]
 }
