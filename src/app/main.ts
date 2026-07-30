@@ -18,6 +18,11 @@ import {
   stateToEntries,
   type DeckState,
 } from "../lib/deck-rules.ts";
+import {
+  attrIconPath,
+  rarityIconPath,
+  tipoIconPath,
+} from "../lib/icons.ts";
 import { RARITY_LABELS, sortRarities } from "../lib/rarity.ts";
 import type {
   ArchetypeIndex,
@@ -145,6 +150,19 @@ const el = {
   guideBackdrop: document.getElementById("guide-backdrop")!,
   guideClose: document.getElementById("guide-close")!,
   toastHost: document.getElementById("toast-host")!,
+  appRoot: document.querySelector(".app-root") as HTMLElement,
+  appToolbar: document.getElementById("app-toolbar")!,
+  btnFiltersToggle: document.getElementById(
+    "btn-filters-toggle",
+  ) as HTMLButtonElement,
+  toolbarCreate: document.getElementById("toolbar-create")!,
+  toolbarCatalog: document.getElementById("toolbar-catalog")!,
+  toolbarEffects: document.getElementById("toolbar-effects")!,
+  deckEmpty: document.getElementById("deck-empty")!,
+  btnEmptyGenerate: document.getElementById(
+    "btn-empty-generate",
+  ) as HTMLButtonElement,
+  btnEmptyAdd: document.getElementById("btn-empty-add") as HTMLButtonElement,
 };
 
 function cacheBust(path: string): string {
@@ -175,6 +193,38 @@ function localImagePath(card: { slug: string; image: string }): string {
 /** Arte versionada em docs/assets primeiro; CDN oficial só como fallback no onerror. */
 function cardImageSrc(card: { slug: string; image: string }): string {
   return cacheBust(localImagePath(card));
+}
+
+function iconImg(
+  src: string | null,
+  className: string,
+  alt: string,
+): HTMLImageElement | null {
+  if (!src) return null;
+  const img = document.createElement("img");
+  img.className = className;
+  img.src = cacheBust(src);
+  img.alt = alt;
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.onerror = () => img.remove();
+  return img;
+}
+
+function cardMetaIcons(c: Card): HTMLElement {
+  const wrap = document.createElement("div");
+  wrap.className = "meta-icons";
+  const rarity = iconImg(
+    rarityIconPath(c.raridade_arquivo || c.raridade),
+    "rarity-icon",
+    c.raridade,
+  );
+  const attr = iconImg(attrIconPath(c.icone_atributo), "attr-icon", c.atributo || "");
+  const tipo = iconImg(tipoIconPath(c.icone_tipo), "tipo-icon", c.tipo || "");
+  if (rarity) wrap.appendChild(rarity);
+  if (attr) wrap.appendChild(attr);
+  if (tipo) wrap.appendChild(tipo);
+  return wrap;
 }
 
 // Persistência: quando o dev-server (/api/*) está disponível usa-o; caso
@@ -801,11 +851,14 @@ function buildDeckSlotWrap(entry: DeckEntry, index: number): HTMLElement {
     openModal(c.slug);
   });
 
+  const info = document.createElement("div");
+  info.className = "slot-info";
   const nameEl = document.createElement("div");
   nameEl.className = "slot-name-btn";
   nameEl.textContent = c.nome_pt || c.nome;
+  info.append(cardMetaIcons(c), nameEl);
 
-  slot.append(artBtn, nameEl);
+  slot.append(artBtn, info);
   wrap.appendChild(slot);
 
   if (state.qtyPopoverSlug === c.slug) {
@@ -1324,6 +1377,19 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
+function setToolbarFiltersOpen(open: boolean): void {
+  el.appRoot.classList.toggle("is-filters-open", open);
+  el.btnFiltersToggle.setAttribute("aria-expanded", String(open));
+  el.btnFiltersToggle.textContent = open ? "Fechar" : "Filtros";
+}
+
+function syncToolbarFilters(tab: "create" | "catalog" | "effects"): void {
+  el.toolbarCreate.hidden = tab !== "create";
+  el.toolbarCatalog.hidden = tab !== "catalog";
+  el.toolbarEffects.hidden = tab !== "effects";
+  setToolbarFiltersOpen(false);
+}
+
 function switchTab(tab: "create" | "catalog" | "effects"): void {
   const map = {
     create: { btn: el.tabCreate, panel: el.panelCreate },
@@ -1337,6 +1403,7 @@ function switchTab(tab: "create" | "catalog" | "effects"): void {
     v.panel.hidden = !on;
     v.panel.classList.toggle("is-active", on);
   }
+  syncToolbarFilters(tab);
   persistUi();
 }
 
@@ -1515,6 +1582,7 @@ function openModal(slug: string): void {
   el.modalBody.innerHTML = `
     <h2 id="modal-title">${escapeHtml(c.nome_pt || c.nome)}</h2>
     <p class="slug">${escapeHtml(c.nome)} · <code>${escapeHtml(c.slug)}</code></p>
+    <div class="modal-icons" id="modal-icons"></div>
     <div class="tags">${tags || `<span class="tag">vanilla</span>`}</div>
     <dl class="facts">
       ${facts
@@ -1524,9 +1592,14 @@ function openModal(slug: string): void {
       )
       .join("")}
     </dl>
-    ${tierControls}
-    <p class="effect${c.has_effect ? "" : " empty"}">${escapeHtml(effect)}</p>
+    <div class="effect-block">
+      <h3>Efeito</h3>
+      <p>${escapeHtml(effect)}</p>
+      ${tierControls}
+    </div>
   `;
+  const iconsMount = el.modalBody.querySelector("#modal-icons");
+  if (iconsMount) iconsMount.replaceWith(cardMetaIcons(c));
 
   const tierBox = el.modalBody.querySelector(".modal-effect-tier");
   if (tierBox) {
@@ -1618,15 +1691,17 @@ function renderDeck(): void {
   const deck = state.deck;
   if (!deck || !state.editableDeck) {
     el.deckSummary.hidden = true;
+    el.deckToolbar.hidden = true;
+    el.deckEmpty.hidden = false;
     el.deckGrid.replaceChildren();
     el.deckGrid.classList.remove("deck-board--animate");
     el.warnings.replaceChildren();
-    el.genMeta.textContent =
-      "Escolhe arquetípico e/ou tipo/atributo; depois gera o deck.";
+    el.genMeta.textContent = "";
     syncDeckActionButtons();
     return;
   }
 
+  el.deckEmpty.hidden = true;
   renderDeckMeta();
   renderDeckGrid(true);
   syncDeckActionButtons();
@@ -1683,12 +1758,16 @@ function renderCatalog(): void {
     btn.className = "cat-card";
     const meta = document.createElement("div");
     meta.className = "cat-meta";
-    meta.innerHTML = `
-      <div>${escapeHtml(c.nome_pt || c.nome)}</div>
+    const name = document.createElement("div");
+    name.textContent = c.nome_pt || c.nome;
+    const badges = document.createElement("div");
+    badges.className = "badge-row";
+    badges.innerHTML = `
       <span class="badge ${escapeHtml(c.raridade)}">${escapeHtml(c.raridade)}</span>
       <span class="badge">T${c.power_tier ?? "?"}</span>
       <span class="badge">${escapeHtml(c.card_type)}</span>
     `;
+    meta.append(name, cardMetaIcons(c), badges);
     btn.append(artNode(c), meta);
     btn.addEventListener("click", () => openModal(c.slug));
     frag.appendChild(btn);
@@ -1763,7 +1842,7 @@ function renderEffectCards(mount: HTMLElement, slugs: string[]): void {
     const meta = document.createElement("div");
     meta.className = "effect-card-meta";
     meta.innerHTML = `<span class="badge ${escapeHtml(c.raridade)}">${escapeHtml(c.raridade)}</span><span class="badge">T${c.power_tier ?? "?"}</span>`;
-    btn.append(artNode(c), name, meta);
+    btn.append(artNode(c), name, cardMetaIcons(c), meta);
     btn.addEventListener("click", (ev) => {
       ev.stopPropagation();
       openModal(c.slug);
@@ -1983,11 +2062,73 @@ function isDivineRaceLabel(t: string): boolean {
   return n.includes("divine");
 }
 
+function buildTipoIconMap(): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const c of state.cards) {
+    const tipo = (c.tipo || "").trim();
+    const icon = (c.icone_tipo || "").trim();
+    if (!tipo || !icon || map.has(tipo)) continue;
+    map.set(tipo, icon);
+  }
+  return map;
+}
+
+function buildAttrIconMap(): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const c of state.cards) {
+    const attr = (c.atributo || "").trim();
+    const icon = (c.icone_atributo || "").trim();
+    if (!attr || !icon) continue;
+    const key = attr.toLowerCase();
+    if (map.has(key)) continue;
+    map.set(key, icon);
+    map.set(attr, icon);
+  }
+  return map;
+}
+
 function syncFilterSummaries(): void {
   const tipos = getSelectedTipos();
   const attrs = getSelectedAttrs();
-  el.tiposSummary.textContent = tipos.length ? tipos.join(", ") : "qualquer";
-  el.attrsSummary.textContent = attrs.length ? attrs.join(", ") : "qualquer";
+  const tipoIcons = buildTipoIconMap();
+  const attrIcons = buildAttrIconMap();
+
+  fillMenuSummary(el.tiposSummary, tipos, (v) =>
+    tipoIconPath(tipoIcons.get(v)),
+  );
+  fillMenuSummary(el.attrsSummary, attrs, (v) =>
+    attrIconPath(attrIcons.get(v) || attrIcons.get(v.toLowerCase())),
+  );
+}
+
+function fillMenuSummary(
+  mount: HTMLElement,
+  values: string[],
+  iconFor: (v: string) => string | null,
+): void {
+  mount.replaceChildren();
+  mount.classList.toggle("has-icons", values.length > 0);
+  if (!values.length) {
+    mount.textContent = "qualquer";
+    return;
+  }
+  const show = values.slice(0, 3);
+  for (const v of show) {
+    const chip = document.createElement("span");
+    chip.className = "menu-dd-chip";
+    const img = iconImg(iconFor(v), "menu-dd-chip-icon", v);
+    if (img) chip.appendChild(img);
+    const lab = document.createElement("span");
+    lab.textContent = v;
+    chip.appendChild(lab);
+    mount.appendChild(chip);
+  }
+  if (values.length > 3) {
+    const more = document.createElement("span");
+    more.className = "menu-dd-more";
+    more.textContent = `+${values.length - 3}`;
+    mount.appendChild(more);
+  }
 }
 
 function renderCheckMenu(
@@ -1995,11 +2136,13 @@ function renderCheckMenu(
   values: string[],
   selected: Set<string>,
   onChange: () => void,
+  iconFor?: (v: string) => string | null,
 ): void {
   mount.innerHTML = "";
+  mount.classList.add("menu-dd-options--cards");
   for (const v of values) {
     const label = document.createElement("label");
-    label.className = "menu-check";
+    label.className = "menu-check menu-check--card";
     const input = document.createElement("input");
     input.type = "checkbox";
     input.value = v;
@@ -2009,9 +2152,15 @@ function renderCheckMenu(
       else selected.delete(v);
       onChange();
     });
-    const span = document.createElement("span");
-    span.textContent = v;
-    label.append(input, span);
+    const face = document.createElement("span");
+    face.className = "menu-check-face";
+    const img = iconFor ? iconImg(iconFor(v), "menu-check-icon", v) : null;
+    if (img) face.appendChild(img);
+    const text = document.createElement("span");
+    text.className = "menu-check-label";
+    text.textContent = v;
+    face.appendChild(text);
+    label.append(input, face);
     mount.appendChild(label);
   }
 }
@@ -2047,7 +2196,6 @@ function renderTipoAttrMenus(): void {
     attrs.push(a);
   }
 
-  // drop orphan selections
   for (const t of [...state.selectedTipos]) {
     if (!races.includes(t)) state.selectedTipos.delete(t);
   }
@@ -2057,14 +2205,29 @@ function renderTipoAttrMenus(): void {
     }
   }
 
-  renderCheckMenu(el.tiposOptions, races, state.selectedTipos, () => {
-    syncFilterSummaries();
-    persistUi();
-  });
-  renderCheckMenu(el.attrsOptions, attrs, state.selectedAttrs, () => {
-    syncFilterSummaries();
-    persistUi();
-  });
+  const tipoIcons = buildTipoIconMap();
+  const attrIcons = buildAttrIconMap();
+
+  renderCheckMenu(
+    el.tiposOptions,
+    races,
+    state.selectedTipos,
+    () => {
+      syncFilterSummaries();
+      persistUi();
+    },
+    (v) => tipoIconPath(tipoIcons.get(v)),
+  );
+  renderCheckMenu(
+    el.attrsOptions,
+    attrs,
+    state.selectedAttrs,
+    () => {
+      syncFilterSummaries();
+      persistUi();
+    },
+    (v) => attrIconPath(attrIcons.get(v) || attrIcons.get(v.toLowerCase())),
+  );
   syncFilterSummaries();
 }
 
@@ -2341,6 +2504,7 @@ async function boot(): Promise<void> {
   renderDeck();
 
   if (saved?.tab) switchTab(saved.tab);
+  else syncToolbarFilters(activeTab());
 
   if (saved?.lastSeed != null && Number.isFinite(saved.lastSeed)) {
     try {
@@ -2361,6 +2525,13 @@ async function boot(): Promise<void> {
   el.tabCreate.addEventListener("click", () => switchTab("create"));
   el.tabCatalog.addEventListener("click", () => switchTab("catalog"));
   el.tabEffects.addEventListener("click", () => switchTab("effects"));
+  el.btnFiltersToggle.addEventListener("click", () => {
+    setToolbarFiltersOpen(!el.appRoot.classList.contains("is-filters-open"));
+  });
+  el.btnEmptyGenerate.addEventListener("click", () => {
+    el.btnGenerate.click();
+  });
+  el.btnEmptyAdd.addEventListener("click", () => openPickerPanel());
   el.btnTiposMenu.addEventListener("click", (ev) => {
     ev.stopPropagation();
     setMenuOpen("tipos", el.tiposPanel.hidden);
@@ -2438,6 +2609,9 @@ async function boot(): Promise<void> {
     if (!el.decksPanel.hidden) setDecksPanelOpen(false);
     if (!el.pickerPanel.hidden) setPickerPanelOpen(false);
     if (state.qtyPopoverSlug) closeQtyPopover();
+    if (el.appRoot.classList.contains("is-filters-open")) {
+      setToolbarFiltersOpen(false);
+    }
   });
 
   void migrateSeedsIntoDecks().then(() => fetchSavedDecks());

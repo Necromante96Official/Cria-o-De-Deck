@@ -18,22 +18,44 @@ function ensureDir(dir: string): void {
   fs.mkdirSync(dir, { recursive: true });
 }
 
+function copyDirRecursive(src: string, dest: string): void {
+  ensureDir(dest);
+  for (const name of fs.readdirSync(src)) {
+    const from = path.join(src, name);
+    const to = path.join(dest, name);
+    if (fs.statSync(from).isDirectory()) {
+      copyDirRecursive(from, to);
+    } else {
+      fs.copyFileSync(from, to);
+    }
+  }
+}
+
 function copyPublic(): void {
   ensureDir(DIST_DIR);
   for (const name of fs.readdirSync(PUBLIC_DIR)) {
     const src = path.join(PUBLIC_DIR, name);
     const dest = path.join(DIST_DIR, name);
-    if (fs.statSync(src).isFile()) {
+    if (fs.statSync(src).isDirectory()) {
+      copyDirRecursive(src, dest);
+    } else {
       fs.copyFileSync(src, dest);
     }
   }
 }
 
+function copyWebpFolder(srcDir: string, destDir: string): void {
+  if (!fs.existsSync(srcDir)) return;
+  ensureDir(destDir);
+  for (const name of fs.readdirSync(srcDir)) {
+    if (!name.toLowerCase().endsWith(".webp")) continue;
+    fs.copyFileSync(path.join(srcDir, name), path.join(destDir, name));
+  }
+}
+
 function copyDataAndAssets(): void {
   const dataDest = path.join(DIST_DIR, "data");
-  const assetsDest = path.join(DIST_DIR, "assets", "cartas_grande");
   ensureDir(dataDest);
-  ensureDir(assetsDest);
 
   for (const name of [
     "cards.json",
@@ -52,15 +74,23 @@ function copyDataAndAssets(): void {
     }
   }
 
-  const assetsSrc = path.join(ROOT, "assets", "cartas_grande");
-  if (!fs.existsSync(assetsSrc)) return;
-  for (const name of fs.readdirSync(assetsSrc)) {
-    if (!name.toLowerCase().endsWith(".webp")) continue;
-    fs.copyFileSync(
-      path.join(assetsSrc, name),
-      path.join(assetsDest, name),
-    );
-  }
+  const assetsRoot = path.join(ROOT, "assets");
+  copyWebpFolder(
+    path.join(assetsRoot, "cartas_grande"),
+    path.join(DIST_DIR, "assets", "cartas_grande"),
+  );
+  copyWebpFolder(
+    path.join(assetsRoot, "atributos"),
+    path.join(DIST_DIR, "assets", "atributos"),
+  );
+  copyWebpFolder(
+    path.join(assetsRoot, "tipos"),
+    path.join(DIST_DIR, "assets", "tipos"),
+  );
+  copyWebpFolder(
+    path.join(assetsRoot, "raridade"),
+    path.join(DIST_DIR, "assets", "raridade"),
+  );
 }
 
 async function bundleApp(): Promise<void> {

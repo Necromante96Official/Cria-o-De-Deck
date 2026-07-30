@@ -1,0 +1,155 @@
+/* Create / deck workspace */
+
+.deck-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 0.1rem);
+  background: var(--surface);
+  padding: clamp(0.85rem, 1.5vw, 1.25rem);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.deck-summary {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.sum-item {
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.45rem;
+  text-align: center;
+}
+
+.sum-item b {
+  display: block;
+  font-family: var(--font-display);
+  letter-spacing: 0.05em;
+  font-size: 1.2rem;
+  font-weight: 400;
+}
+
+.sum-item span {
+  color: var(--muted);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.deck-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 1rem;
+}
+
+.gen-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.35;
+  flex: 1 1 14rem;
+}
+
+.gen-meta:empty {
+  display: none;
+}
+
+.warnings {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+.warnings:empty {
+  display: none;
+}
+
+.deck-toolbar {
+  margin-left: auto;
+}
+
+.deck-empty {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.55rem;
+  padding: clamp(2rem, 6vh, 4rem) 1.25rem;
+  animation: fadeUp 0.45s ease both;
+}
+
+.deck-empty[hidden] {
+  display: none !important;
+}
+
+.deck-empty-kicker {
+  margin: 0;
+  font-family: var(--font-display);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  color: var(--gold);
+}
+
+.deck-empty-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 0.95;
+}
+
+.deck-empty-text {
+  margin: 0;
+  max-width: 28rem;
+  color: var(--muted);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.deck-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+.deck-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr));
+  gap: 1rem 0.75rem;
+  align-content: start;
+}
+
+.deck-board:empty {
+  display: none;
+}
+
+.deck-slot-art {
+  position: relative;
+}
+
+.app-toolbar .menu-dd,
+.app-toolbar .field--compact,
+.app-toolbar .field-qty {
+  min-width: 7.5rem;
+}
+
+.app-toolbar .menu-dd-toggle,
+.app-toolbar select {
+  min-height: 2.35rem;
+}

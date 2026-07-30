@@ -45,7 +45,6 @@
         "red-eyes_zombie_dragon",
         "red-eyes_zombie_dragon_lord",
         "red-eyes_zombie_necro_dragon",
-        "red-eyes-absolut-darkness-dragon",
         "gearfried_the_red-eyes_iron_knight",
         "black_dragons_chick"
       ],
@@ -151,6 +150,78 @@
       "support_slugs": [
         "super_soldier_shield",
         "super_soldier_soul"
+      ]
+    },
+    {
+      "id": "elemental_hero",
+      "label": "Elemental HERO",
+      "match": [
+        "elemental hero",
+        "elemental_hero",
+        "e - emergency",
+        "e_-_emergency",
+        "h - heated",
+        "h_-_heated",
+        "o - oversou",
+        "o_-_oversou",
+        "r - righteous",
+        "r_-_righteous",
+        "hero barrier",
+        "hero heart",
+        "hero medal",
+        "hero signal",
+        "skyscraper"
+      ],
+      "seed_slugs": [
+        "elemental_hero_avian",
+        "elemental_hero_bladedge",
+        "elemental_hero_bubbleman",
+        "elemental_hero_burstinatrix",
+        "elemental_hero_clayman",
+        "elemental_hero_darkbright",
+        "elemental_hero_electrum",
+        "elemental_hero_flame_wingman",
+        "elemental_hero_grandmerge",
+        "elemental_hero_mariner",
+        "elemental_hero_mudballman",
+        "elemental_hero_necroid_shaman",
+        "elemental_hero_necroshade",
+        "elemental_hero_phoenix_enforcer",
+        "elemental_hero_plasma_vice",
+        "elemental_hero_prisma",
+        "elemental_hero_rampart_blaster",
+        "elemental_hero_shining_flare_wingman",
+        "elemental_hero_shining_phoenix_enforcer",
+        "elemental_hero_sparkman",
+        "elemental_hero_steam_healer",
+        "elemental_hero_tempest",
+        "elemental_hero_thunder_giant",
+        "elemental_hero_wild_wingman",
+        "elemental_hero_wildedge",
+        "elemental_hero_wildheart",
+        "e_-_emergency_call",
+        "h_-_heated_heart",
+        "o_-_oversou",
+        "r_-_righteous_justice",
+        "hero_barrier",
+        "hero_heart",
+        "hero_medal",
+        "hero_signal",
+        "skyscraper"
+      ],
+      "synergy_tipos": [
+        "Warrior"
+      ],
+      "support_slugs": [
+        "e_-_emergency_call",
+        "h_-_heated_heart",
+        "o_-_oversou",
+        "r_-_righteous_justice",
+        "hero_barrier",
+        "hero_heart",
+        "hero_medal",
+        "hero_signal",
+        "skyscraper"
       ]
     }
   ]

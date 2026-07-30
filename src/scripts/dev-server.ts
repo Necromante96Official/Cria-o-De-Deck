@@ -142,12 +142,23 @@ function notifyReload(reason: string): void {
   console.log(`[livereload] ${reason} → ${sseClients.size} cliente(s)`);
 }
 
+function copyDirRecursive(src: string, dest: string): void {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const name of fs.readdirSync(src)) {
+    const from = path.join(src, name);
+    const to = path.join(dest, name);
+    if (fs.statSync(from).isDirectory()) copyDirRecursive(from, to);
+    else fs.copyFileSync(from, to);
+  }
+}
+
 function copyPublic(): void {
   fs.mkdirSync(DIST_DIR, { recursive: true });
   for (const name of fs.readdirSync(PUBLIC_DIR)) {
     const src = path.join(PUBLIC_DIR, name);
     const dest = path.join(DIST_DIR, name);
-    if (fs.statSync(src).isFile()) fs.copyFileSync(src, dest);
+    if (fs.statSync(src).isDirectory()) copyDirRecursive(src, dest);
+    else fs.copyFileSync(src, dest);
   }
 }
 
