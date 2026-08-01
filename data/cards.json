@@ -2,8 +2,8 @@
   "gerado_de": "Data/cartas_runtime.json",
   "versao": "1785279144",
   "fonte": "data/source/catalogo.json",
-  "gerado_em": "2026-07-30T19:56:25.153Z",
-  "total": 1023,
+  "gerado_em": "2026-08-01T03:11:06.421Z",
+  "total": 1025,
   "cartas": [
     {
       "slug": "30000-year_white_turtle",
@@ -3154,6 +3154,7 @@
       "rarity_weight": 4,
       "body_weight": 5,
       "power_tier": 5,
+      "effect_tier_manual": 5,
       "card_power": 12
     },
     {
@@ -3178,11 +3179,12 @@
       "effect_tags": [
         "soft_effect"
       ],
-      "effect_weight": 2,
+      "effect_weight": 5,
       "rarity_weight": 4,
       "body_weight": 7,
       "power_tier": 5,
-      "card_power": 12
+      "effect_tier_manual": 5,
+      "card_power": 14
     },
     {
       "slug": "blue-eyes_twin_corrupted_burst_dragon",
@@ -3210,6 +3212,7 @@
       "rarity_weight": 4,
       "body_weight": 5,
       "power_tier": 5,
+      "effect_tier_manual": 5,
       "card_power": 12
     },
     {
@@ -3234,11 +3237,12 @@
       "effect_tags": [
         "explosive_equip"
       ],
-      "effect_weight": 4,
+      "effect_weight": 5,
       "rarity_weight": 4,
       "body_weight": 7,
       "power_tier": 5,
-      "card_power": 13
+      "effect_tier_manual": 5,
+      "card_power": 14
     },
     {
       "slug": "blue-eyes_darkness_corrupted_dragon",
@@ -3268,6 +3272,7 @@
       "rarity_weight": 4,
       "body_weight": 5,
       "power_tier": 5,
+      "effect_tier_manual": 5,
       "card_power": 12
     },
     {
@@ -3293,6 +3298,7 @@
       "rarity_weight": 4,
       "body_weight": 0,
       "power_tier": 5,
+      "effect_tier_manual": 5,
       "card_power": 7
     },
     {
@@ -7237,7 +7243,8 @@
       "effect_weight": 3,
       "rarity_weight": 3,
       "body_weight": 0,
-      "power_tier": 4,
+      "power_tier": 3,
+      "effect_tier_manual": 3,
       "card_power": 4
     },
     {
@@ -7451,11 +7458,12 @@
       "effect_tags": [
         "soft_effect"
       ],
-      "effect_weight": 2,
+      "effect_weight": 5,
       "rarity_weight": 4,
       "body_weight": 5,
       "power_tier": 5,
-      "card_power": 10
+      "effect_tier_manual": 5,
+      "card_power": 12
     },
     {
       "slug": "elemental_hero_bubbleman",
@@ -7479,11 +7487,12 @@
       "effect_tags": [
         "removal_control"
       ],
-      "effect_weight": 4,
+      "effect_weight": 3,
       "rarity_weight": 2,
       "body_weight": 2,
       "power_tier": 3,
-      "card_power": 6
+      "effect_tier_manual": 3,
+      "card_power": 5
     },
     {
       "slug": "elemental_hero_burstinatrix",
@@ -7563,11 +7572,12 @@
       "effect_tags": [
         "removal_control"
       ],
-      "effect_weight": 4,
+      "effect_weight": 5,
       "rarity_weight": 3,
       "body_weight": 3,
-      "power_tier": 4,
-      "card_power": 8
+      "power_tier": 5,
+      "effect_tier_manual": 5,
+      "card_power": 9
     },
     {
       "slug": "elemental_hero_electrum",
@@ -7598,6 +7608,7 @@
       "rarity_weight": 4,
       "body_weight": 5,
       "power_tier": 5,
+      "effect_tier_manual": 5,
       "card_power": 12
     },
     {
@@ -7622,11 +7633,12 @@
       "effect_tags": [
         "soft_effect"
       ],
-      "effect_weight": 2,
+      "effect_weight": 5,
       "rarity_weight": 3,
       "body_weight": 4,
-      "power_tier": 4,
-      "card_power": 8
+      "power_tier": 5,
+      "effect_tier_manual": 5,
+      "card_power": 10
     },
     {
       "slug": "elemental_hero_grandmerge",
@@ -7650,11 +7662,12 @@
       "effect_tags": [
         "fusion_substitute"
       ],
-      "effect_weight": 3,
+      "effect_weight": 5,
       "rarity_weight": 4,
       "body_weight": 1,
       "power_tier": 5,
-      "card_power": 6
+      "effect_tier_manual": 5,
+      "card_power": 8
     },
     {
       "slug": "elemental_hero_mariner",
@@ -7678,11 +7691,12 @@
       "effect_tags": [
         "soft_effect"
       ],
-      "effect_weight": 2,
+      "effect_weight": 4,
       "rarity_weight": 2,
       "body_weight": 2,
-      "power_tier": 2,
-      "card_power": 5
+      "power_tier": 4,
+      "effect_tier_manual": 4,
+      "card_power": 6
     },
     {
       "slug": "elemental_hero_mudballman",
@@ -7706,11 +7720,12 @@
       "effect_tags": [
         "strong_immunity"
       ],
-      "effect_weight": 5,
+      "effect_weight": 4,
       "rarity_weight": 3,
       "body_weight": 5,
       "power_tier": 4,
-      "card_power": 11
+      "effect_tier_manual": 4,
+      "card_power": 10
     },
     {
       "slug": "elemental_hero_necroid_shaman",
@@ -7734,11 +7749,12 @@
       "effect_tags": [
         "removal_control"
       ],
-      "effect_weight": 4,
+      "effect_weight": 3,
       "rarity_weight": 1,
       "body_weight": 3,
       "power_tier": 3,
-      "card_power": 6
+      "effect_tier_manual": 3,
+      "card_power": 5
     },
     {
       "slug": "elemental_hero_necroshade",
@@ -7762,10 +7778,11 @@
       "effect_tags": [
         "soft_effect"
       ],
-      "effect_weight": 2,
+      "effect_weight": 3,
       "rarity_weight": 2,
       "body_weight": 3,
-      "power_tier": 2,
+      "power_tier": 3,
+      "effect_tier_manual": 3,
       "card_power": 6
     },
     {
@@ -7819,11 +7836,12 @@
       "effect_tags": [
         "removal_control"
       ],
-      "effect_weight": 4,
+      "effect_weight": 5,
       "rarity_weight": 4,
       "body_weight": 5,
       "power_tier": 5,
-      "card_power": 11
+      "effect_tier_manual": 5,
+      "card_power": 12
     },
     {
       "slug": "elemental_hero_prisma",
@@ -7850,7 +7868,8 @@
       "effect_weight": 3,
       "rarity_weight": 3,
       "body_weight": 3,
-      "power_tier": 4,
+      "power_tier": 3,
+      "effect_tier_manual": 3,
       "card_power": 7
     },
     {
@@ -7878,7 +7897,8 @@
       "effect_weight": 5,
       "rarity_weight": 2,
       "body_weight": 4,
-      "power_tier": 4,
+      "power_tier": 5,
+      "effect_tier_manual": 5,
       "card_power": 9
     },
     {
@@ -7903,11 +7923,12 @@
       "effect_tags": [
         "attack_boost"
       ],
-      "effect_weight": 3,
+      "effect_weight": 5,
       "rarity_weight": 4,
       "body_weight": 4,
       "power_tier": 5,
-      "card_power": 9
+      "effect_tier_manual": 5,
+      "card_power": 11
     },
     {
       "slug": "elemental_hero_shining_phoenix_enforcer",
@@ -7933,10 +7954,11 @@
         "strong_immunity",
         "virus_wipe"
       ],
-      "effect_weight": 5,
+      "effect_weight": 4,
       "rarity_weight": 4,
       "body_weight": 4,
-      "power_tier": 5,
+      "power_tier": 4,
+      "effect_tier_manual": 4,
       "card_power": 11
     },
     {
@@ -7989,10 +8011,11 @@
       "effect_tags": [
         "soft_effect"
       ],
-      "effect_weight": 2,
+      "effect_weight": 3,
       "rarity_weight": 2,
       "body_weight": 3,
-      "power_tier": 2,
+      "power_tier": 3,
+      "effect_tier_manual": 3,
       "card_power": 6
     },
     {
@@ -8017,11 +8040,12 @@
       "effect_tags": [
         "strong_immunity"
       ],
-      "effect_weight": 5,
+      "effect_weight": 4,
       "rarity_weight": 4,
       "body_weight": 5,
-      "power_tier": 5,
-      "card_power": 12
+      "power_tier": 4,
+      "effect_tier_manual": 4,
+      "card_power": 11
     },
     {
       "slug": "elemental_hero_thunder_giant",
@@ -8049,6 +8073,7 @@
       "rarity_weight": 2,
       "body_weight": 4,
       "power_tier": 4,
+      "effect_tier_manual": 4,
       "card_power": 8
     },
     {
@@ -8073,11 +8098,12 @@
       "effect_tags": [
         "removal_control"
       ],
-      "effect_weight": 4,
+      "effect_weight": 3,
       "rarity_weight": 2,
       "body_weight": 4,
-      "power_tier": 4,
-      "card_power": 8
+      "power_tier": 3,
+      "effect_tier_manual": 3,
+      "card_power": 7
     },
     {
       "slug": "elemental_hero_wildedge",
@@ -8105,6 +8131,7 @@
       "rarity_weight": 4,
       "body_weight": 5,
       "power_tier": 5,
+      "effect_tier_manual": 5,
       "card_power": 12
     },
     {
@@ -8129,11 +8156,12 @@
       "effect_tags": [
         "strong_immunity"
       ],
-      "effect_weight": 5,
+      "effect_weight": 4,
       "rarity_weight": 2,
       "body_weight": 2,
       "power_tier": 4,
-      "card_power": 7
+      "effect_tier_manual": 4,
+      "card_power": 6
     },
     {
       "slug": "elfs_light",
@@ -11502,6 +11530,7 @@
       "rarity_weight": 2,
       "body_weight": 0,
       "power_tier": 3,
+      "effect_tier_manual": 3,
       "card_power": 3
     },
     {
@@ -11765,11 +11794,12 @@
         "attacker_lock",
         "board_wipe"
       ],
-      "effect_weight": 5,
+      "effect_weight": 4,
       "rarity_weight": 2,
       "body_weight": 0,
       "power_tier": 4,
-      "card_power": 5
+      "effect_tier_manual": 4,
+      "card_power": 4
     },
     {
       "slug": "hero_heart",
@@ -11790,10 +11820,11 @@
       "effect_tags": [
         "multi_attack"
       ],
-      "effect_weight": 5,
+      "effect_weight": 4,
       "rarity_weight": 1,
       "body_weight": 0,
-      "power_tier": 3,
+      "power_tier": 4,
+      "effect_tier_manual": 4,
       "card_power": 4
     },
     {
@@ -11815,11 +11846,12 @@
       "effect_tags": [
         "board_wipe"
       ],
-      "effect_weight": 5,
+      "effect_weight": 3,
       "rarity_weight": 1,
       "body_weight": 0,
       "power_tier": 3,
-      "card_power": 4
+      "effect_tier_manual": 3,
+      "card_power": 2
     },
     {
       "slug": "hero_signal",
@@ -11840,11 +11872,12 @@
       "effect_tags": [
         "tutor_summon"
       ],
-      "effect_weight": 3,
+      "effect_weight": 4,
       "rarity_weight": 3,
       "body_weight": 0,
       "power_tier": 4,
-      "card_power": 4
+      "effect_tier_manual": 4,
+      "card_power": 5
     },
     {
       "slug": "hero_of_the_east",
@@ -15089,6 +15122,37 @@
       "power_tier": 5,
       "effect_tier_manual": 3,
       "card_power": 9
+    },
+    {
+      "slug": "lord_of_souls",
+      "nome": "Lord of Souls",
+      "nome_pt": "Lord of Souls",
+      "card_type": "Monster",
+      "tipo": "Zombie",
+      "atributo": "DARK",
+      "raridade": "UR",
+      "raridade_arquivo": "UR",
+      "has_effect": true,
+      "image": "assets/cartas_grande/lord_of_souls.webp",
+      "image_status": "ok",
+      "icone_atributo": "DARK",
+      "icone_tipo": "zombie",
+      "nivel": "8",
+      "atk": "0",
+      "def": "0",
+      "desc_pt": "EFEITO: Quando invocada, essa carta ganha 350 ATK e DEF para cada carta em ambos os cemitérios. Quando for destruída, remova 3 cartas do topo do seu Deck para o Cemitério; essa carta volta para o campo.",
+      "desc_en": "EFFECT: When summoned, this card gains 350 ATK and DEF for each card in both Graveyards. When destroyed, send the top 3 cards of your Deck to the Graveyard; this card returns to the field.",
+      "effect_tags": [
+        "attack_boost",
+        "removal_control",
+        "tutor_summon"
+      ],
+      "effect_weight": 5,
+      "rarity_weight": 4,
+      "body_weight": 1,
+      "power_tier": 5,
+      "effect_tier_manual": 5,
+      "card_power": 8
     },
     {
       "slug": "lucky_trinket",
@@ -18453,11 +18517,12 @@
       "effect_tags": [
         "soft_effect"
       ],
-      "effect_weight": 2,
+      "effect_weight": 4,
       "rarity_weight": 2,
       "body_weight": 0,
       "power_tier": 4,
-      "card_power": 3
+      "effect_tier_manual": 4,
+      "card_power": 4
     },
     {
       "slug": "obelisk_the_tormentor",
@@ -19801,11 +19866,12 @@
       "effect_tags": [
         "soft_effect"
       ],
-      "effect_weight": 2,
+      "effect_weight": 4,
       "rarity_weight": 1,
       "body_weight": 0,
-      "power_tier": 3,
-      "card_power": 2
+      "power_tier": 4,
+      "effect_tier_manual": 4,
+      "card_power": 3
     },
     {
       "slug": "rabid_horseman",
@@ -20136,6 +20202,40 @@
       "body_weight": 4,
       "power_tier": 5,
       "card_power": 7
+    },
+    {
+      "slug": "red-eyes-absolut-darkness-dragon",
+      "nome": "Red-Eyes Absolut Darkness Dragon",
+      "nome_pt": "Red-Eyes Absolut Darkness Dragon",
+      "card_type": "Monster",
+      "tipo": "Dragon",
+      "atributo": "FIRE",
+      "raridade": "UR",
+      "raridade_arquivo": "UR",
+      "has_effect": true,
+      "image": "assets/cartas_grande/red-eyes-absolut-darkness-dragon.webp",
+      "image_status": "ok",
+      "icone_atributo": "FIRE",
+      "icone_tipo": "dragon",
+      "nivel": "10",
+      "atk": "3600",
+      "def": "4000",
+      "desc_pt": "EFEITO: Sempre que o seu oponente ativar uma Carta de Magia, Equip ou Armadilha, negue o efeito dela e coloque um Marcador nesta carta. Para cada marcador, ela ganha 350 de ATK e DEF. Os seguintes efeitos adicionais são obtidos com: 3 Marcadores: Pode atacar 2 vezes. 6 Marcadores: Pode atacar 3 vezes. 9 Marcadores: Não pode ser destruída em batalha.",
+      "desc_en": "EFFECT: Whenever your opponent activates a Spell, Equip, or Trap Card, negate its effect and place a Counter on this card. For each counter, it gains 350 ATK and DEF. Additional effects: 3 Counters: It can attack twice. 6 Counters: It can attack three times. 9 Counters: It cannot be destroyed in battle.",
+      "effect_tags": [
+        "attack_boost",
+        "attack_negation",
+        "multi_attack",
+        "spell_negation",
+        "strong_immunity",
+        "triple_attack"
+      ],
+      "effect_weight": 5,
+      "rarity_weight": 4,
+      "body_weight": 6,
+      "power_tier": 5,
+      "effect_tier_manual": 5,
+      "card_power": 13
     },
     {
       "slug": "red-eyes_b_metal_dragon",
@@ -22536,6 +22636,7 @@
       "rarity_weight": 2,
       "body_weight": 0,
       "power_tier": 3,
+      "effect_tier_manual": 3,
       "card_power": 3
     },
     {

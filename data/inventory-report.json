@@ -1,19 +1,19 @@
 {
-  "gerado_em": "2026-07-30T19:56:25.373Z",
+  "gerado_em": "2026-08-01T03:11:06.639Z",
   "versao": "1785279144",
-  "total_cartas": 1023,
-  "com_arte": 1023,
+  "total_cartas": 1025,
+  "com_arte": 1025,
   "sem_arte": 0,
-  "com_efeito": 421,
+  "com_efeito": 423,
   "sem_efeito": 602,
   "por_raridade": {
     "R": 276,
     "N": 368,
-    "UR": 208,
+    "UR": 210,
     "SR": 171
   },
   "por_card_type": {
-    "Monster": 900,
+    "Monster": 902,
     "Trap": 36,
     "Equip": 48,
     "Spell": 32,
@@ -21,14 +21,11 @@
   },
   "por_power_tier": {
     "1": 454,
-    "2": 208,
-    "3": 96,
-    "4": 102,
-    "5": 163
+    "2": 205,
+    "3": 99,
+    "4": 101,
+    "5": 166
   },
   "missing_images": [],
-  "orphan_images": [
-    "lord_of_souls",
-    "red-eyes-absolut-darkness-dragon"
-  ]
+  "orphan_images": []
 }

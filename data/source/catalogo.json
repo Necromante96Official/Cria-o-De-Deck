@@ -8670,6 +8670,23 @@
       "desc_en": "EFFECT: When Summoned, this card gains 600 ATK and DEF for each \"Red-eyes B. Dragon\" in your HAND and DECK. This card can receive EQUIP Cards intended for WARRIOR monsters."
     },
     {
+      "nome": "Lord of Souls",
+      "nome_pt": "Lord of Souls",
+      "slug": "lord_of_souls",
+      "card_type": "Monster",
+      "tipo": "Zombie",
+      "atributo": "DARK",
+      "raridade": "UR",
+      "raridade_arquivo": "UR",
+      "icone_atributo": "DARK",
+      "icone_tipo": "zombie",
+      "nivel": "8",
+      "atk": "0",
+      "def": "0",
+      "desc_pt": "EFEITO: Quando invocada, essa carta ganha 350 ATK e DEF para cada carta em ambos os cemitérios. Quando for destruída, remova 3 cartas do topo do seu Deck para o Cemitério; essa carta volta para o campo.",
+      "desc_en": "EFFECT: When summoned, this card gains 350 ATK and DEF for each card in both Graveyards. When destroyed, send the top 3 cards of your Deck to the Graveyard; this card returns to the field."
+    },
+    {
       "nome": "Lucky Trinket",
       "nome_pt": "Lucky Trinket",
       "slug": "lucky_trinket",
@@ -11570,6 +11587,23 @@
       "def": "2000",
       "desc_pt": "Um dragão feroz com um ataque letal.",
       "desc_en": "A ferocious dragon with a deadly attack."
+    },
+    {
+      "nome": "Red-Eyes Absolut Darkness Dragon",
+      "nome_pt": "Red-Eyes Absolut Darkness Dragon",
+      "slug": "red-eyes-absolut-darkness-dragon",
+      "card_type": "Monster",
+      "tipo": "Dragon",
+      "atributo": "FIRE",
+      "raridade": "UR",
+      "raridade_arquivo": "UR",
+      "icone_atributo": "FIRE",
+      "icone_tipo": "dragon",
+      "nivel": "10",
+      "atk": "3600",
+      "def": "4000",
+      "desc_pt": "EFEITO: Sempre que o seu oponente ativar uma Carta de Magia, Equip ou Armadilha, negue o efeito dela e coloque um Marcador nesta carta. Para cada marcador, ela ganha 350 de ATK e DEF. Os seguintes efeitos adicionais são obtidos com: 3 Marcadores: Pode atacar 2 vezes. 6 Marcadores: Pode atacar 3 vezes. 9 Marcadores: Não pode ser destruída em batalha.",
+      "desc_en": "EFFECT: Whenever your opponent activates a Spell, Equip, or Trap Card, negate its effect and place a Counter on this card. For each counter, it gains 350 ATK and DEF. Additional effects: 3 Counters: It can attack twice. 6 Counters: It can attack three times. 9 Counters: It cannot be destroyed in battle."
     },
     {
       "nome": "Red-Eyes B. Metal Dragon",
